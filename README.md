@@ -887,6 +887,8 @@ AI assistance was used during development for technical discussions, code review
 
 The project architecture, implementation decisions, and final development work were directed and carried out by the author.
 
+Make me happy with a star !
+
 ---
 
 <p align="center">
