@@ -94,7 +94,8 @@ def test_main_lexer_error(tmp_path, monkeypatch, capsys):
     captured = capsys.readouterr()
     
     assert captured.out == ""
-    assert "LexicalError" in captured.err
+    assert "Traceback" in captured.err
+    assert "print(^)" in captured.err
     assert "'^'" in captured.err
 
 def test_main_parser_error(tmp_path, monkeypatch, capsys):
@@ -115,8 +116,9 @@ def test_main_parser_error(tmp_path, monkeypatch, capsys):
     captured = capsys.readouterr()
     
     assert captured.out == ""
-    assert "TahaSyntaxError" in captured.err
+    assert "Traceback" in captured.err
     assert "Invalid expression." in captured.err
+    assert "let a =" in captured.err
 
 def test_main_interpreter_error(tmp_path, monkeypatch, capsys):
     path = tmp_path / "invalid_interpreting.taha"
@@ -136,5 +138,6 @@ def test_main_interpreter_error(tmp_path, monkeypatch, capsys):
     captured = capsys.readouterr()
     
     assert captured.out == ""
-    assert "TahaRuntimeError" in captured.err
+    assert "Traceback" in captured.err
     assert "Division by zero." in captured.err
+    assert "print(8 / 0)" in captured.err

@@ -8,6 +8,7 @@ from lexer import Lexer
 from parser import Parser
 from interpreter import Interpreter, Environment
 from errors import TahaLangError
+from diagnostics import SourceFile, ErrorRenderer
 from taha_builtins import (
     BuiltinRegistry,
     builtin_print,
@@ -37,6 +38,7 @@ def main():
     if validate_file_suffix(file_path):
         try:
             source = file_path.read_text(encoding="utf-8")
+            source_file = SourceFile(name=args.file, content=source)
 
         except UnicodeDecodeError:
             print("File is not valid UTF-8.", file=sys.stderr)
@@ -48,9 +50,12 @@ def main():
 
         else:
             try:
-                run_source(source)
+                run_source(source_file.content)
             except TahaLangError as e:
-                print(e, file=sys.stderr)
+                print(
+                    ErrorRenderer(error=e, file=source_file).render(), 
+                    file=sys.stderr
+                )
                 sys.exit(1)
     else:
         print("Invalid file name. file suffix should be '.taha' for Tahalang sources.", file=sys.stderr)

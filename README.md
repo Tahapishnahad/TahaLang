@@ -45,6 +45,7 @@ Rather than relying on existing interpreter frameworks, its core components were
 - Lexical scoping
 - Runtime type checking
 - Runtime error handling
+- Error rendering
 
 ### Interpreter Architecture
 
@@ -84,7 +85,7 @@ Source Code (.taha)
    Environment
        |
        v
-     Output
+     Output or Error rendering
 ```
 
 ### Project Structure
@@ -101,7 +102,7 @@ TahaLang/
 ├── tokens.py
 ├── errors.py
 ├── taha_builtins.py
-├── diagnostics.py (IN DEVELOPMENT)
+├── diagnostics.py
 │
 ├── tests/
 │   ├── __init__.py
@@ -113,7 +114,7 @@ TahaLang/
 │   ├── test_errors.py
 │   ├── test_builtins.py
 │   ├── test_main.py
-│   └── test_diagnostics.py (IN DEVELOPMENT)
+│   └── test_diagnostics.py
 │
 ├── README.md
 ├── requirements.txt
@@ -771,26 +772,60 @@ Every TahaLang error contains the following information:
 Errors are formatted using the following structure:
 
 ```text
-ErrorType at line LINE, column COLUMN: MESSAGE
+Traceback:
+    Error occurred in 'FILE_NAME':
+    ERROR_MESSAGE
+
+        ln: LINE, col: COLUMN:
+            ERROR_LINE
+                  ^(LOCATOR)
 ```
 
-### Example
+## Error Diagnostics
 
-Consider the following TahaLang code:
+TahaLang provides a source-aware error reporting system that helps developers identify and debug errors more easily.
+
+When a syntax or runtime error occurs, TahaLang displays detailed diagnostic information, including the source file, error message, line number, column number, and the exact location of the error in the source code.
+
+### Error Output
+
+For example, consider the following source code:
 
 ```taha
-let result = 10 / 0
+let age = 15
+print(unknown_value)
 ```
 
-This code raises a runtime error because division by zero is not allowed.
-
-Example error output:
+TahaLang produces an error report similar to this:
 
 ```text
-TahaRuntimeError at line 1, column 19: Division by zero.
+Traceback:
+    Error occurred in 'code.taha':
+    Undefined variable 'unknown_value'
+
+        ln: 2, col: 7:
+            print(unknown_value)
+                  ^
 ```
 
-TahaLang provides structured errors for different stages of execution.
+### Diagnostic Components
+
+The error report contains the following information:
+
+- **Filename:** Identifies the source file where the error occurred.
+- **Error Message:** Describes the type and cause of the error.
+- **Line Number:** Specifies the line containing the error.
+- **Column Number:** Specifies the column where the error was detected.
+- **Source Highlighting:** Displays the relevant source line and uses a caret (`^`) to indicate the error location.
+
+### Internal Architecture
+
+The diagnostic system consists of two main components:
+
+- **SourceFile:** Stores source file information, including its name and content, and provides access to individual source lines.
+- **ErrorRenderer:** Generates readable diagnostic reports using error information and the corresponding source file.
+
+This separation keeps source management independent from error formatting and makes the diagnostic system easier to maintain and extend.
 
 ## Testing
 
