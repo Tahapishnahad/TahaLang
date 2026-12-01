@@ -300,3 +300,50 @@ class RepeatStatement(Statement):
     times: Expression
     body: BlockStatement
     location: SourceLocation
+
+@dataclass
+class Parameter:
+    """
+    Represents a parameter in a function declaration.
+
+    Syntax:
+        function name(param1, param2) { ... }
+
+    Attributes:
+        name: The name of the parameter.
+        location: The source location of the parameter.
+    """
+
+    name: str
+    location: SourceLocation
+
+@dataclass
+class FunctionDeclaration(Statement):
+    """
+    Represents a function declaration.
+
+    Attributes:
+        name: The name of the function. We can call the function using this.
+        parameters: A list of parameters for function parameters. We can use these into the body
+        body: The bloock of the function who will be executed as soon as it's called. 
+        location: The source location of the function declaration.
+    """
+
+    name: str
+    parameters: list[Parameter]
+    body: BlockStatement
+    location: SourceLocation
+
+@dataclass
+class ReturnStatement(Statement):
+    """
+    Represents a return statement.
+
+    Attributes:
+        value: The expression whose result will be returned.
+               None if the return statement has no value.
+        location: The source location of the return statement.
+    """
+
+    value: Expression | None
+    location: SourceLocation

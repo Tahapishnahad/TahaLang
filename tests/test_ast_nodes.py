@@ -21,7 +21,10 @@ from ast_nodes import (
     CompoundAssignmentStatement,
     WhileStatement,
     ForStatement,
-    RepeatStatement
+    RepeatStatement,
+    Parameter,
+    FunctionDeclaration,
+    ReturnStatement
 )
 
 LOC = SourceLocation(1, 1)
@@ -727,3 +730,98 @@ def test_repeat_statement_with_binary_times():
     assert statement.body.statements[0].call.callee.name == "print"
     assert len(statement.body.statements[0].call.arguments) == 1
     assert statement.body.statements[0].call.arguments[0].value == "Hello"
+
+def test_parameter():
+    statement = Parameter(
+        name="age",
+        location=LOC
+    )
+
+    assert statement.name == "age"
+    assert statement.location == LOC
+
+def test_function_declaration():
+    statement = FunctionDeclaration(
+        name="add",
+        parameters=[
+            Parameter(
+                name="num1",
+                location=LOC
+            ),
+
+            Parameter(
+                name="num2",
+                location=LOC
+            )
+        ],
+        body= BlockStatement(
+            statements=[
+                ReturnStatement(
+                    BinaryExpression(
+                        left=Identifier("num1", LOC),
+                        operator=TokenType.PLUS,
+                        right=Identifier("num2",  LOC),
+                        location=LOC
+                    ),
+
+                    LOC
+                )
+            ],
+
+            location=LOC
+        ),
+        location=LOC
+    )
+
+    assert isinstance(statement, FunctionDeclaration)
+    assert isinstance(statement.name, str)
+    assert isinstance(statement.parameters[0], Parameter)
+    assert isinstance(statement.parameters[0].name, str)
+    assert isinstance(statement.parameters[1], Parameter)
+    assert isinstance(statement.parameters[1].name, str)
+    assert isinstance(statement.body, BlockStatement)
+    assert isinstance(statement.body.statements[0], ReturnStatement)
+    assert isinstance(statement.body.statements[0].value, BinaryExpression)
+    assert isinstance(statement.body.statements[0].value.left, Identifier)
+    assert isinstance(statement.body.statements[0].value.right, Identifier)
+
+    assert statement.location == LOC
+    assert statement.parameters[0].location == LOC
+    assert statement.parameters[1].location == LOC
+    assert statement.body.location == LOC
+    assert statement.body.statements[0].location == LOC
+    assert statement.body.statements[0].value.left.location == LOC
+    assert statement.body.statements[0].value.right.location == LOC
+
+    assert len(statement.parameters) == 2
+    assert len(statement.body.statements) == 1
+
+    assert statement.name == "add"
+
+    assert statement.parameters[0].name == "num1"
+    assert statement.parameters[1].name == "num2"
+
+    assert statement.body.statements[0].value.left.name == "num1"
+    assert statement.body.statements[0].value.operator == TokenType.PLUS
+    assert statement.body.statements[0].value.right.name == "num2"
+
+def test_return_statement_with_non_none_value():
+    return_statement = ReturnStatement(
+        value=NumberLiteral(3, LOC),
+        location=LOC
+    )
+
+    assert return_statement.value.value == 3
+    assert return_statement.value is not None
+    assert return_statement.location == LOC
+    assert return_statement.value.location == LOC
+
+
+def test_return_statement_with_none_value():
+    return_statement = ReturnStatement(
+        value=None,
+        location=LOC
+    )
+
+    assert return_statement.value is None
+    assert return_statement.location == LOC
