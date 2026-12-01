@@ -270,11 +270,13 @@ def test_scan_identifier_keywords():
         ("False", TokenType.FALSE),
         ("while", TokenType.WHILE),
         ("for", TokenType.FOR),
-        ("repeat", TokenType.REPEAT)
+        ("repeat", TokenType.REPEAT),
+        ("function", TokenType.FUNCTION),
+        ("return", TokenType.RETURN),
     ]
 
 
-    source = "let if else True False while for repeat"
+    source = "let if else True False while for repeat function return"
     lexer = Lexer(source)
     tokens = lexer.scan_tokens()
 
@@ -596,6 +598,29 @@ def test_repeat_tokens_lexing():
         (TokenType.RIGHT_PAREN, ")"),
         (TokenType.NEWLINE, "\n"),
         (TokenType.RIGHT_BRACE, "}"),
+    ]
+
+    got = [(token.type, token.value) for token in tokens[:-1]]
+
+    assert got == expected
+
+def test_function_tokens_lexing():
+    source = 'function return_item(item) {\n return item \n}'
+    lexer = Lexer(source)
+    tokens = lexer.scan_tokens()
+
+    expected = [
+        (TokenType.FUNCTION, "function"),
+        (TokenType.IDENTIFIER, "return_item"),
+        (TokenType.LEFT_PAREN, "("),
+        (TokenType.IDENTIFIER, "item"),
+        (TokenType.RIGHT_PAREN, ")"),
+        (TokenType.LEFT_BRACE, "{"),
+        (TokenType.NEWLINE, "\n"),
+        (TokenType.RETURN, "return"),
+        (TokenType.IDENTIFIER, "item"),
+        (TokenType.NEWLINE, "\n"),
+        (TokenType.RIGHT_BRACE, "}")
     ]
 
     got = [(token.type, token.value) for token in tokens[:-1]]

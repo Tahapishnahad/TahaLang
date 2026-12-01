@@ -15,6 +15,8 @@ class TokenType(Enum):
     WHILE = "WHILE"
     FOR = "FOR"
     REPEAT = "REPEAT"
+    FUNCTION = "FUNCTION"
+    RETURN = "RETURN"
 
     IDENTIFIER = "IDENTIFIER"
     INTEGER = "INTEGER"

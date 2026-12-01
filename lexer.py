@@ -24,7 +24,9 @@ KEYWORDS = {
     "False": TokenType.FALSE,
     "while": TokenType.WHILE,
     "for": TokenType.FOR,
-    "repeat": TokenType.REPEAT
+    "repeat": TokenType.REPEAT,
+    "function": TokenType.FUNCTION,
+    "return": TokenType.RETURN
 }
 
 ESCAPE_ALLOWED = {"n", "t", "\\", "\""}
