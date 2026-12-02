@@ -187,3 +187,11 @@ class TahaRuntimeError(TahaLangError):
     @classmethod
     def unexpected_repeat_times_expression_range(cls, line, column, times_value):
         return cls(f"Repeat 'times' must be positive or zero, got {times_value}.", line, column)
+
+    @classmethod
+    def function_name_already_defined(cls, line, column, function_name):
+        return cls(f"{function_name!r} is already defined.", line, column)
+
+    @classmethod
+    def trying_to_access_undefined_function(cls, line, column, function_name):
+        return cls(f"{function_name!r} is not defined yet.", line, column)

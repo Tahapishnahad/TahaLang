@@ -37,6 +37,7 @@ Rather than relying on existing interpreter frameworks, its core components were
 - For Loops
 - Repeat Loops
 - Built-ins and Builtin Registry
+- User-defined function registry
 - Operator precedence
 - Parenthesized expressions
 - Conditional statements (`if` / `else`)
@@ -102,6 +103,7 @@ TahaLang/
 ├── tokens.py
 ├── errors.py
 ├── taha_builtins.py
+├── function_registry.py
 ├── diagnostics.py
 │
 ├── tests/
@@ -114,6 +116,7 @@ TahaLang/
 │   ├── test_errors.py
 │   ├── test_builtins.py
 │   ├── test_main.py
+│   ├── test_function_registry.py
 │   └── test_diagnostics.py
 │
 ├── README.md
@@ -759,6 +762,8 @@ Examples include:
 - Invalid `for` loop update types
 - The `times` expression evaluates to a non-integer value.
 - The `times` expression evaluates to a negative integer.
+- Function name is already defined.
+- Calling an undefined function.
 
 ### Error Information
 
@@ -871,7 +876,7 @@ Potential directions for future versions include:
 - Expanded standard functionality
 - More comprehensive language tests
 - Further interpreter optimizations
-- Adding User-defined Functions
+- Adding User-defined Functions (In progress)
 
 ## Author
 
