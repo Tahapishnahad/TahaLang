@@ -23,7 +23,10 @@ from ast_nodes import (
     CompoundAssignmentStatement,
     WhileStatement,
     ForStatement,
-    RepeatStatement
+    RepeatStatement,
+    FunctionDeclaration,
+    Parameter,
+    ReturnStatement
 )
 
 
@@ -113,6 +116,9 @@ class Parser:
             case TokenType.REPEAT:
                 return self.parse_repeat_statement()
 
+            case TokenType.FUNCTION:
+                return self.parse_function_declaration()
+
             case _:
                 raise TahaSyntaxError.unexpected_token_type(
                     self.current.line,
@@ -177,8 +183,8 @@ class Parser:
                 raise TahaSyntaxError.unexpected_token_type(
                     self.current.line,
                     self.current.column,
-                    expected=TokenType.RIGHT_BRACE,
-                    got=TokenType.EOF
+                    expected=TokenType.RIGHT_BRACE.name,
+                    got=TokenType.EOF.name
                 )
 
             if self.check(TokenType.RIGHT_BRACE):
@@ -285,6 +291,96 @@ class Parser:
             body=body,
             location=location
         )
+
+    def parse_function_declaration(self):
+
+        location = self.get_location(self.current)
+
+        self.advance()
+        name = self.parse_primary()
+        if not isinstance(name, Identifier):
+            raise TahaSyntaxError.invalid_function_name(
+                line=name.location.line,
+                column=name.location.column,
+                got=type(name).__name__
+            )
+
+        self.consume(TokenType.LEFT_PAREN)
+
+        parameters = []
+        parameter_names = set()
+
+        while self.current.type != TokenType.RIGHT_PAREN:
+
+            if self.current.type == TokenType.COMMA:
+                raise TahaSyntaxError.unexpected_comma_in_function_parameters(
+                    line=self.current.line,
+                    column=self.current.column
+                )
+
+            if self.current.type == TokenType.RIGHT_PAREN:
+                break
+
+            parameter = self.parse_parameter()
+
+            if parameter.name in parameter_names:
+                raise TahaSyntaxError.repeated_parameter(
+                    line=parameter.location.line,
+                    column=parameter.location.column,
+                    name=parameter.name
+                )
+
+
+            parameters.append(parameter)
+            parameter_names.add(parameter.name)
+
+            if self.current.type not in (TokenType.COMMA, TokenType.RIGHT_PAREN):
+                raise TahaSyntaxError.expected_comma_or_right_paren_in_function_declaration(
+                    line=self.current.line,
+                    column=self.current.column
+                )
+
+            if self.current.type == TokenType.RIGHT_PAREN:
+                break
+
+            self.consume(TokenType.COMMA)
+
+            if self.current.type == TokenType.RIGHT_PAREN:
+                raise TahaSyntaxError.unexpected_comma_at_end_in_function_parameters(
+                    line=self.current.line,
+                    column=self.current.column
+                )
+
+            if self.current.type == TokenType.COMMA:
+                raise TahaSyntaxError.unexpected_comma_in_function_parameters(
+                    line=self.current.line,
+                    column=self.current.column
+                )
+
+        self.consume(TokenType.RIGHT_PAREN)
+
+        body = self.parse_block_statement()
+
+        return FunctionDeclaration(
+            name=name.name,
+            parameters=parameters,
+            body=body,
+            location=location
+        )
+
+
+    def parse_parameter(self):
+        parameter = self.parse_primary()
+
+        if not isinstance(parameter, Identifier):
+            raise TahaSyntaxError.expected_identifier(
+                line=parameter.location.line,
+                column=parameter.location.column,
+                got=type(parameter).__name__
+            )
+
+        return Parameter(name=parameter.name, location=parameter.location)
+
 
     def parse_expression(self):
         return self.parse_binary_expression(1)

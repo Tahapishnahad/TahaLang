@@ -25,7 +25,10 @@ from ast_nodes import (
     CompoundAssignmentStatement,
     WhileStatement,
     ForStatement,
-    RepeatStatement
+    RepeatStatement,
+    FunctionDeclaration,
+    Parameter,
+    ReturnStatement
 )
 from tokens import TokenType
 
@@ -37,6 +40,10 @@ def parse_source(source):
 def get_call_argument(program, statement_index=0, argument_index=0):
     statement = program.statements[statement_index]
     return statement.call.arguments[argument_index]
+
+def parse_parameter(source):
+    tokens = Lexer(source).scan_tokens()
+    return Parser(tokens).parse_parameter()
 
 
 # -------------------------
@@ -1758,5 +1765,187 @@ def test_repeat_statement_syntax_errors(source, error_msg):
         parse_source(source)
 
     print(str(exc.value))
+
+    assert str(exc.value) == error_msg
+
+def test_parse_parameter():
+    source = "num1"
+    parameter = parse_parameter(source)
+
+    assert isinstance(parameter, Parameter)
+    assert isinstance(parameter.name, str)
+    assert parameter.location == SourceLocation(1, 1)
+
+def test_parse_parameter_raises_with_invalid_type():
+    source = "12"
+
+    with pytest.raises(TahaSyntaxError) as exc:
+        parse_parameter(source)
+
+    assert str(exc.value) == "TahaSyntaxError at line 1, column 1: Expected IDENTIFIER, got: NumberLiteral"
+
+def test_parse_function_declaration():
+    source = "function show_number(num) {\n print(num) \n}"
+    function_ast = parse_source(source).statements[0]
+
+    assert isinstance(function_ast, FunctionDeclaration)
+    assert isinstance(function_ast.parameters[0], Parameter)
+    assert isinstance(function_ast.parameters[0].name, str)
+    assert isinstance(function_ast.name, str)
+    assert isinstance(function_ast.body, BlockStatement)
+    assert isinstance(function_ast.body.statements[0], CallStatement)
+    assert isinstance(function_ast.body.statements[0].call, CallExpression)
+    assert isinstance(function_ast.body.statements[0].call.callee, Identifier)
+    assert isinstance(function_ast.body.statements[0].call.arguments[0], Identifier)
+
+    assert len(function_ast.parameters) == 1
+    assert len(function_ast.body.statements[0].call.arguments) == 1
+
+    assert function_ast.location == SourceLocation(1, 1)
+    assert function_ast.parameters[0].location == SourceLocation(1, 22)
+    assert function_ast.body.location == SourceLocation(1, 27)
+    assert function_ast.body.statements[0].call.location == SourceLocation(2, 2)
+    assert function_ast.body.statements[0].call.arguments[0].location == SourceLocation(2, 8)
+
+    assert function_ast.name == "show_number"
+
+    assert function_ast.parameters[0].name == "num"
+
+    assert function_ast.body.statements[0].call.callee.name == "print"
+    assert function_ast.body.statements[0].call.arguments[0].name == "num"
+
+def test_parse_function_declaration_with_multiple_parameters():
+    source = "function add(num1, num2) {\n print(num1 + num2) \n}"
+    function_ast = parse_source(source).statements[0]
+
+    assert isinstance(function_ast, FunctionDeclaration)
+    assert isinstance(function_ast.parameters[0], Parameter)
+    assert isinstance(function_ast.parameters[0].name, str)
+    assert isinstance(function_ast.parameters[1], Parameter)
+    assert isinstance(function_ast.parameters[1].name, str)
+    assert isinstance(function_ast.name, str)
+    assert isinstance(function_ast.body, BlockStatement)
+    assert isinstance(function_ast.body.statements[0], CallStatement)
+    assert isinstance(function_ast.body.statements[0].call, CallExpression)
+    assert isinstance(function_ast.body.statements[0].call.callee, Identifier)
+    assert isinstance(function_ast.body.statements[0].call.arguments[0], BinaryExpression)
+    assert isinstance(function_ast.body.statements[0].call.arguments[0].left, Identifier)
+    assert isinstance(function_ast.body.statements[0].call.arguments[0].right, Identifier)
+
+    assert len(function_ast.parameters) == 2
+    assert len(function_ast.body.statements[0].call.arguments) == 1
+
+    assert function_ast.location == SourceLocation(1, 1)
+    assert function_ast.parameters[0].location == SourceLocation(1, 14)
+    assert function_ast.parameters[1].location == SourceLocation(1, 20)
+    assert function_ast.body.location == SourceLocation(1, 26)
+    assert function_ast.body.statements[0].call.location == SourceLocation(2, 2)
+    assert function_ast.body.statements[0].call.arguments[0].location == SourceLocation(2, 8)
+    assert function_ast.body.statements[0].call.arguments[0].left.location == SourceLocation(2, 8)
+    assert function_ast.body.statements[0].call.arguments[0].right.location == SourceLocation(2, 15)
+
+    assert function_ast.name == "add"
+
+    assert function_ast.parameters[0].name == "num1"
+    assert function_ast.parameters[1].name == "num2"
+
+    assert function_ast.body.statements[0].call.callee.name == "print"
+    assert function_ast.body.statements[0].call.arguments[0].left.name == "num1"
+    assert function_ast.body.statements[0].call.arguments[0].operator == TokenType.PLUS
+    assert function_ast.body.statements[0].call.arguments[0].right.name == "num2"
+
+def test_parse_function_declaration_with_zero_parameters():
+    source = 'function say() {\n print("Hello") \n}'
+    function_ast = parse_source(source).statements[0]
+
+    assert isinstance(function_ast, FunctionDeclaration)
+    assert isinstance(function_ast.name, str)
+    assert isinstance(function_ast.body, BlockStatement)
+    assert isinstance(function_ast.body.statements[0], CallStatement)
+    assert isinstance(function_ast.body.statements[0].call, CallExpression)
+    assert isinstance(function_ast.body.statements[0].call.callee, Identifier)
+    assert isinstance(function_ast.body.statements[0].call.arguments[0], StringLiteral)
+
+    assert len(function_ast.parameters) == 0
+    assert len(function_ast.body.statements[0].call.arguments) == 1
+
+    assert function_ast.location == SourceLocation(1, 1)
+    assert function_ast.body.location == SourceLocation(1, 16)
+    assert function_ast.body.statements[0].call.location == SourceLocation(2, 2)
+    assert function_ast.body.statements[0].call.arguments[0].location == SourceLocation(2, 8)
+
+    assert function_ast.name == "say"
+
+    assert function_ast.body.statements[0].call.callee.name == "print"
+    assert function_ast.body.statements[0].call.arguments[0].value == "Hello"
+
+
+@pytest.mark.parametrize(
+    ("source", "error_msg"),
+    [
+        (
+            "function add (num {}",
+            "TahaSyntaxError at line 1, column 19: Expected COMMA or RIGHT_PAREN at the end in function declaration"
+        ),
+
+        (
+            "function add num) {}", 
+            "TahaSyntaxError at line 1, column 14: Unexpected token type: IDENTIFIER, expected: LEFT_PAREN"
+        ),
+
+        (
+            "function add(num,) {}",
+            "TahaSyntaxError at line 1, column 18: Unexpected COMMA (at the end) in function parameters."
+        ),
+
+        (
+            "function add(num,,) {}", 
+            "TahaSyntaxError at line 1, column 18: Unexpected COMMA in function parameters."
+        ),
+
+        (
+            "function add {}", 
+            "TahaSyntaxError at line 1, column 14: Unexpected token type: LEFT_BRACE, expected: LEFT_PAREN"
+        ),
+
+        (
+            "function (num) {}", 
+            "TahaSyntaxError at line 1, column 16: Unexpected token type: LEFT_BRACE, expected: LEFT_PAREN"
+        ),
+
+        (
+            "function add(,num) {}", 
+            "TahaSyntaxError at line 1, column 14: Unexpected COMMA in function parameters."
+        ),
+
+        (
+            "function add(num, num) {}", 
+            "TahaSyntaxError at line 1, column 19: 'num' is already in parameters."
+        ),
+
+        (
+            "function 22(num) {}", 
+            "TahaSyntaxError at line 1, column 10: Invalid function name. expected IDENTIFIER, got: NumberLiteral."
+        ),
+
+        (
+            "function add(num) }", 
+            "TahaSyntaxError at line 1, column 19: Unexpected token type: RIGHT_BRACE, expected: LEFT_BRACE"
+        ),
+
+        (
+            "function add(num) {", 
+            "TahaSyntaxError at line 1, column 20: Unexpected token type: EOF, expected: RIGHT_BRACE"
+        ),
+
+        (
+            "function add(num1, num2", 
+            "TahaSyntaxError at line 1, column 24: Expected COMMA or RIGHT_PAREN at the end in function declaration"
+        ),
+    ]
+)
+def test_function_declaration_syntax_errors(source, error_msg):
+    with pytest.raises(TahaSyntaxError) as exc:
+        parse_source(source)
 
     assert str(exc.value) == error_msg

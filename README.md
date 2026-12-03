@@ -741,6 +741,10 @@ Examples include:
 - Unexpected commas in lists or function arguments
 - Missing expressions after commas
 - Invalid expressions used for indexing
+- Unexpected comma in function parameters
+- Unexpected comma at the end of function parameters
+- Invalid function name
+- Repeated function parameter name
 
 #### 3. Runtime Errors
 

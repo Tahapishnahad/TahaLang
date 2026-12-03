@@ -56,6 +56,13 @@ class TahaSyntaxError(TahaLangError):
     def expected_primary(cls, line, column, got):
         return cls(f"Expected INTEGER, FLOAT, STRING, TRUE, FALSE, IDENTIFIER, LIST got: {got}", line, column)
 
+    @classmethod
+    def expected_identifier(cls, line, column, got):
+        return cls(f"Expected IDENTIFIER, got: {got}", line, column)
+
+    @classmethod
+    def repeated_parameter(cls, line, column, name):
+        return cls(f"{name!r} is already in parameters.", line, column)
 
     @classmethod
     def unexpected_eof(cls, line, column, expected):
@@ -78,12 +85,28 @@ class TahaSyntaxError(TahaLangError):
         return cls("Unexpected COMMA in callable arguments", line, column)
 
     @classmethod
+    def unexpected_comma_in_function_parameters(cls, line, column):
+        return cls("Unexpected COMMA in function parameters.", line, column)
+
+    @classmethod
+    def unexpected_comma_at_end_in_function_parameters(cls, line, column):
+        return cls("Unexpected COMMA (at the end) in function parameters.", line, column)
+
+    @classmethod
+    def invalid_function_name(cls, line, column, got):
+        return cls(f"Invalid function name. expected IDENTIFIER, got: {got}.", line, column)
+
+    @classmethod
     def unexpected_comma_at_end_in_call_expression(cls, line, column):
         return cls("Unexpected COMMA (at the end) in callable arguments", line, column)
 
     @classmethod
     def expected_comma_or_right_paren_in_call_expression(cls, line, column):
         return cls("Expected COMMA or RIGHT_PAREN at the end in callable expression", line, column)
+
+    @classmethod
+    def expected_comma_or_right_paren_in_function_declaration(cls, line, column):
+        return cls("Expected COMMA or RIGHT_PAREN at the end in function declaration", line, column)
 
     @classmethod
     def expected_expression_after_comma(cls, line, column, got):
