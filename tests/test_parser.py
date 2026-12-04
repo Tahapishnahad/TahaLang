@@ -1942,9 +1942,94 @@ def test_parse_function_declaration_with_zero_parameters():
             "function add(num1, num2", 
             "TahaSyntaxError at line 1, column 24: Expected COMMA or RIGHT_PAREN at the end in function declaration"
         ),
+
+        (
+            "function add(num1, num2) {\nfunction inner() {}\n}", 
+            "TahaSyntaxError at line 2, column 1: Nested functions are not allowed"
+        ),
     ]
 )
 def test_function_declaration_syntax_errors(source, error_msg):
+    with pytest.raises(TahaSyntaxError) as exc:
+        parse_source(source)
+
+    assert str(exc.value) == error_msg
+
+def test_return_statement_with_value():
+    source = "function get_ten() {\nreturn 10\n}"
+    return_statement = parse_source(source).statements[0].body.statements[0]
+
+    assert isinstance(return_statement, ReturnStatement)
+    assert isinstance(return_statement.value, NumberLiteral)
+
+    assert return_statement.location == SourceLocation(2, 1)
+    assert return_statement.value.location == SourceLocation(2, 8)
+
+    assert return_statement.value.value == 10
+
+def test_return_statement_with_binary_value():
+    source = "function get_ten_plus(x) {\nreturn x + 10\n}"
+    return_statement = parse_source(source).statements[0].body.statements[0]
+
+    assert isinstance(return_statement, ReturnStatement)
+    assert isinstance(return_statement.value, BinaryExpression)
+    assert isinstance(return_statement.value.left, Identifier)
+    assert isinstance(return_statement.value.right, NumberLiteral)
+
+    assert return_statement.location == SourceLocation(2, 1)
+    assert return_statement.value.location == SourceLocation(2, 8)
+    assert return_statement.value.left.location == SourceLocation(2, 8)
+    assert return_statement.value.right.location == SourceLocation(2, 12)
+
+    assert return_statement.value.left.name == "x"
+    assert return_statement.value.operator == TokenType.PLUS
+    assert return_statement.value.right.value == 10
+
+def test_return_statement_without_value_newline():
+    source = "function get() {\nreturn\n}"
+    return_statement = parse_source(source).statements[0].body.statements[0]
+
+    assert isinstance(return_statement, ReturnStatement)
+
+    assert return_statement.location == SourceLocation(2, 1)
+
+    assert return_statement.value is None
+
+def test_return_statement_without_value_right_brace():
+    source = "function get() {\nreturn}"
+    return_statement = parse_source(source).statements[0].body.statements[0]
+
+    assert isinstance(return_statement, ReturnStatement)
+
+    assert return_statement.location == SourceLocation(2, 1)
+
+    assert return_statement.value is None
+
+@pytest.mark.parametrize(
+    ("source", "error_msg"),
+    [
+        (
+            'return "Value"',
+            "TahaSyntaxError at line 1, column 1: Return statements must be in function scope"
+        ),
+
+        (
+            "return",
+            "TahaSyntaxError at line 1, column 1: Return statements must be in function scope"
+        ),
+
+        (
+            'function get(x) { return x }\nreturn "Invalid"',
+            "TahaSyntaxError at line 2, column 1: Return statements must be in function scope"
+        ),
+
+        (
+            'function get(x) { return ',
+            "TahaSyntaxError at line 1, column 26: Invalid expression."
+        ),
+    ]
+)
+def test_return_statement_syntax_errors(source, error_msg):
     with pytest.raises(TahaSyntaxError) as exc:
         parse_source(source)
 

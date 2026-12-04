@@ -116,6 +116,14 @@ class TahaSyntaxError(TahaLangError):
     def expected_list_or_identifier_for_postfix(cls, line, column, got):
         return cls(f"Expected list or identifier for locating index. got: {got}", line, column)
 
+    @classmethod
+    def nested_function(cls, line, column):
+        return cls("Nested functions are not allowed", line, column)
+
+    @classmethod
+    def out_of_function_return_statement(cls, line, column):
+        return cls("Return statements must be in function scope", line, column)
+
 
 class TahaRuntimeError(TahaLangError):
     def __init__(self, message, line, column):

@@ -745,6 +745,8 @@ Examples include:
 - Unexpected comma at the end of function parameters
 - Invalid function name
 - Repeated function parameter name
+- Nested functions
+- Out of function, `return` statement
 
 #### 3. Runtime Errors
 

@@ -64,6 +64,7 @@ class Parser:
     def __init__(self, tokens):
         self.tokens = tokens
         self.position = 0
+        self.is_in_function = False
 
     def parse(self):
         statements = []
@@ -118,6 +119,9 @@ class Parser:
 
             case TokenType.FUNCTION:
                 return self.parse_function_declaration()
+
+            case TokenType.RETURN:
+                return self.parse_return_statement()
 
             case _:
                 raise TahaSyntaxError.unexpected_token_type(
@@ -294,80 +298,103 @@ class Parser:
 
     def parse_function_declaration(self):
 
+        if self.is_in_function:
+            raise TahaSyntaxError.nested_function(
+                line=self.current.line,
+                column=self.current.column
+            )
+
+        try:
+            location = self.get_location(self.current)  
+            self.advance()
+            name = self.parse_primary()
+
+            if not isinstance(name, Identifier):
+                raise TahaSyntaxError.invalid_function_name(
+                    line=name.location.line,
+                    column=name.location.column,
+                    got=type(name).__name__
+                )
+            
+            self.consume(TokenType.LEFT_PAREN)  
+            parameters = []
+            parameter_names = set() 
+
+            while self.current.type != TokenType.RIGHT_PAREN:   
+                if self.current.type == TokenType.COMMA:
+                    raise TahaSyntaxError.unexpected_comma_in_function_parameters(
+                        line=self.current.line,
+                        column=self.current.column
+                    )   
+                if self.current.type == TokenType.RIGHT_PAREN:
+                    break   
+                parameter = self.parse_parameter()  
+                if parameter.name in parameter_names:
+                    raise TahaSyntaxError.repeated_parameter(
+                        line=parameter.location.line,
+                        column=parameter.location.column,
+                        name=parameter.name
+                    )   
+                parameters.append(parameter)
+                parameter_names.add(parameter.name) 
+                if self.current.type not in (TokenType.COMMA, TokenType.RIGHT_PAREN):
+                    raise TahaSyntaxError.expected_comma_or_right_paren_in_function_declaration(
+                        line=self.current.line,
+                        column=self.current.column
+                    )   
+                if self.current.type == TokenType.RIGHT_PAREN:
+                    break   
+                self.consume(TokenType.COMMA)   
+                if self.current.type == TokenType.RIGHT_PAREN:
+                    raise TahaSyntaxError.unexpected_comma_at_end_in_function_parameters(
+                        line=self.current.line,
+                        column=self.current.column
+                    )   
+                if self.current.type == TokenType.COMMA:
+                    raise TahaSyntaxError.unexpected_comma_in_function_parameters(
+                        line=self.current.line,
+                        column=self.current.column
+                    )   
+                
+            self.consume(TokenType.RIGHT_PAREN) 
+
+            self.is_in_function = True
+
+            body = self.parse_block_statement()
+
+            return FunctionDeclaration(
+                name=name.name,
+                parameters=parameters,
+                body=body,
+                location=location
+            )
+
+        finally:
+            self.is_in_function = False
+
+    def parse_return_statement(self):
+        if not self.is_in_function:
+            raise TahaSyntaxError.out_of_function_return_statement(
+                line=self.current.line,
+                column=self.current.column
+            )
+
         location = self.get_location(self.current)
 
         self.advance()
-        name = self.parse_primary()
-        if not isinstance(name, Identifier):
-            raise TahaSyntaxError.invalid_function_name(
-                line=name.location.line,
-                column=name.location.column,
-                got=type(name).__name__
+
+        if self.current.type in (TokenType.NEWLINE, TokenType.RIGHT_BRACE):
+            return ReturnStatement(
+                value=None,
+                location=location
             )
 
-        self.consume(TokenType.LEFT_PAREN)
+        value = self.parse_expression()
 
-        parameters = []
-        parameter_names = set()
-
-        while self.current.type != TokenType.RIGHT_PAREN:
-
-            if self.current.type == TokenType.COMMA:
-                raise TahaSyntaxError.unexpected_comma_in_function_parameters(
-                    line=self.current.line,
-                    column=self.current.column
-                )
-
-            if self.current.type == TokenType.RIGHT_PAREN:
-                break
-
-            parameter = self.parse_parameter()
-
-            if parameter.name in parameter_names:
-                raise TahaSyntaxError.repeated_parameter(
-                    line=parameter.location.line,
-                    column=parameter.location.column,
-                    name=parameter.name
-                )
-
-
-            parameters.append(parameter)
-            parameter_names.add(parameter.name)
-
-            if self.current.type not in (TokenType.COMMA, TokenType.RIGHT_PAREN):
-                raise TahaSyntaxError.expected_comma_or_right_paren_in_function_declaration(
-                    line=self.current.line,
-                    column=self.current.column
-                )
-
-            if self.current.type == TokenType.RIGHT_PAREN:
-                break
-
-            self.consume(TokenType.COMMA)
-
-            if self.current.type == TokenType.RIGHT_PAREN:
-                raise TahaSyntaxError.unexpected_comma_at_end_in_function_parameters(
-                    line=self.current.line,
-                    column=self.current.column
-                )
-
-            if self.current.type == TokenType.COMMA:
-                raise TahaSyntaxError.unexpected_comma_in_function_parameters(
-                    line=self.current.line,
-                    column=self.current.column
-                )
-
-        self.consume(TokenType.RIGHT_PAREN)
-
-        body = self.parse_block_statement()
-
-        return FunctionDeclaration(
-            name=name.name,
-            parameters=parameters,
-            body=body,
+        return ReturnStatement(
+            value=value,
             location=location
         )
-
 
     def parse_parameter(self):
         parameter = self.parse_primary()
