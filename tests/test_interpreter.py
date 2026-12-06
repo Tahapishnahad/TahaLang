@@ -421,6 +421,29 @@ def repeat_statement(times, body):
         location=make_location()
     )
 
+def parameter(name):
+    return make_node(
+        Parameter,
+        name=name,
+        location=make_location()
+    )
+
+def function_declaration(name, parameters, body):
+    return make_node(
+        FunctionDeclaration,
+        name=name,
+        parameters=parameters,
+        body=body,
+        location=make_location()
+    )
+
+def return_statement(value):
+    return make_node(
+        ReturnStatement,
+        value=value,
+        location=make_location()
+    )
+
 @pytest.fixture
 def env():
     return Environment()
@@ -2485,5 +2508,266 @@ def test_repeat_statement_raises_error_with_invalid_times_range(capsys, interpre
         interpreter.execute_statement(statement, env)
 
     assert str(exc.value) == f"TahaRuntimeError at line 1, column 1: Repeat 'times' must be positive or zero, got {expected_value}."
+    assert capsys.readouterr().out == ""
+    assert capsys.readouterr().err == ""
+
+def test_register_user_function(interpreter, env):
+    parameters = [
+        parameter("name")
+    ]
+
+    function = function_declaration(
+        name="say_name",
+        parameters=parameters,
+        body=block_statement(
+            statements=[
+                call(
+                    callee="print",
+                    arguments=[identifier("name")]
+                )
+            ]
+        )
+    )
+
+    interpreter_: Interpreter = interpreter
+
+    interpreter_.execute_statement(function, env)
+
+    assert len(interpreter_.user_defined_functions.functions) == 1
+    assert interpreter_.user_defined_functions.get("say_name", location=function.location) == function
+    assert interpreter_.user_defined_functions.exists("say_name")
+
+def test_register_user_function_raises_error_with_invalid_function_name(
+        interpreter, 
+        env
+    ):
+
+    parameters = [
+        parameter("name")
+    ]
+
+    function = function_declaration(
+        name="print",
+        parameters=parameters,
+        body=block_statement(
+            statements=[
+                call(
+                    callee="print",
+                    arguments=[identifier("name")]
+                )
+            ]
+        )
+    )
+
+    with pytest.raises(TahaRuntimeError) as exc:
+        interpreter.execute_statement(function, env)
+
+    assert str(exc.value) == "TahaRuntimeError at line 1, column 1: User-defined function 'print' could not be same with a builtin name."
+
+def test_user_function_call_without_arguments(capsys, interpreter, env):
+
+    function = function_declaration(
+        name="say_hello",
+        parameters=[],
+        body=block_statement(
+            statements=[
+                CallStatement(
+                    call(
+                        callee=identifier("print"),
+                        arguments=[string("Hello")]
+                    )
+                )
+            ]
+        )
+    )
+
+    function_call = CallStatement(
+        call=call(
+            callee=Identifier("say_hello", LOC),
+            arguments=[]
+        )
+    )
+
+    print_function_return_value = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                function_call.call
+            ]
+        )
+    )
+
+    program = Program(
+        statements=[
+            function,
+            function_call,
+            print_function_return_value
+        ]
+    )
+
+    interpreter.execute_program(program, env)
+
+    assert capsys.readouterr().out == "Hello\nHello\nNone\n"
+    assert capsys.readouterr().err == ""
+    
+
+def test_user_function_call_with_one_arguments(capsys, interpreter, env):
+
+    function = function_declaration(
+        name="sqrt",
+        parameters=[parameter("n")],
+        body=block_statement(
+            statements=[
+                return_statement(
+                    value=binary(left=identifier("n"), operator=TokenType.STAR, right=identifier("n"))
+                )
+            ]
+        )
+    )
+
+    function_call = CallStatement(
+        call=call(
+            callee=Identifier("sqrt", LOC),
+            arguments=[
+                number(4)
+            ]
+        )
+    )
+
+    print_call = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                function_call.call
+            ]
+        )
+    )
+
+    program = Program(
+        statements=[
+            function,
+            print_call
+        ]
+    )
+
+    interpreter.execute_program(program, env)
+
+    assert capsys.readouterr().out == "16\n"
+    assert capsys.readouterr().err == ""
+
+def test_user_function_call_with_multiple_arguments(capsys, interpreter, env):
+
+    function = function_declaration(
+        name="sum",
+        parameters=[parameter("num1"), parameter("num2")],
+        body=block_statement(
+            statements=[
+                return_statement(
+                    value=binary(left=identifier("num1"), operator=TokenType.PLUS, right=identifier("num2"))
+                )
+            ]
+        )
+    )
+
+    function_call = CallStatement(
+        call=call(
+            callee=Identifier("sum", LOC),
+            arguments=[
+                number(4),
+                number(6)
+            ]
+        )
+    )
+
+    print_call = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                function_call.call
+            ]
+        )
+    )
+
+    program = Program(
+        statements=[
+            function,
+            print_call
+        ]
+    )
+
+    interpreter.execute_program(program, env)
+
+    assert capsys.readouterr().out == "10\n"
+    assert capsys.readouterr().err == ""
+
+def test_user_function_call_with_invalid_arguments(capsys, interpreter, env):
+
+    function = function_declaration(
+        name="sum",
+        parameters=[parameter("num1"), parameter("num2")],
+        body=block_statement(
+            statements=[
+                return_statement(
+                    value=binary(left=identifier("num1"), operator=TokenType.PLUS, right=identifier("num2"))
+                )
+            ]
+        )
+    )
+
+    function_call = CallStatement(
+        call=call(
+            callee=Identifier("sum", LOC),
+            arguments=[
+                number(4)
+            ]
+        )
+    )
+
+    print_call = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                function_call.call
+            ]
+        )
+    )
+
+    program = Program(
+        statements=[
+            function,
+            print_call
+        ]
+    )
+
+    with pytest.raises(TahaRuntimeError) as exc:
+        interpreter.execute_program(program, env)
+
+    assert str(exc.value) == "TahaRuntimeError at line 1, column 1: Function 'sum' expects 2 argument(s), got 1"
+
+    assert capsys.readouterr().out == ""
+    assert capsys.readouterr().err == ""
+
+def test_user_function_call_with_invalid_name(capsys, interpreter, env):
+
+    function_call = CallStatement(
+        call=call(
+            callee=Identifier("sum", LOC),
+            arguments=[
+                number(4)
+            ]
+        )
+    )
+
+    program = Program(
+        statements=[
+            function_call
+        ]
+    )
+
+    with pytest.raises(TahaRuntimeError) as exc:
+        interpreter.execute_program(program, env)
+
+    assert str(exc.value) == "TahaRuntimeError at line 1, column 1: 'sum' is not defined yet."
+
     assert capsys.readouterr().out == ""
     assert capsys.readouterr().err == ""

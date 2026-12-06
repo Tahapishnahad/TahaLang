@@ -32,7 +32,7 @@ class ErrorRenderer:
     def render(self) -> str:
         error_column = self.error.column
         error_line_content = self.get_error_line()
-        error_message  = self.error.message
+        error_message  = str(self.error)
         error_column_locate = self.locate_error_column_line(error_column)
 
         return f"""Traceback:

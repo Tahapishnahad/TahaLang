@@ -106,7 +106,7 @@ def test_error_renderer_render():
 
     assert render_result == f"""Traceback:
     Error occurred in 'code.taha':
-    Unexpected token type: NUMBER, expected: COMMA
+    TahaSyntaxError at line 1, column 10: Unexpected token type: NUMBER, expected: COMMA
 
         ln: 1, col: 10:
             print([1 3])

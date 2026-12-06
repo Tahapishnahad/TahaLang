@@ -1,8 +1,9 @@
 # interpreter.py
 
-from errors import TahaRuntimeError
+from errors import TahaRuntimeError, ReturnSignal
 from ast_nodes import *
 from taha_builtins import BuiltinRegistry
+from function_registry import UserFunctionRegistry
 
 class Environment:
     def __init__(self, parent=None):
@@ -71,9 +72,15 @@ class Environment:
 
 class Interpreter:
 
-    def __init__(self, env: Environment, builtins: BuiltinRegistry):
+    def __init__(
+            self,
+            env: Environment, 
+            builtins: BuiltinRegistry
+        ):
+        
         self.env = env
         self.builtins = builtins
+        self.user_defined_functions = UserFunctionRegistry()
 
     def execute_program(self, program: Program, env: Environment):
         for statement in program.statements:
@@ -344,6 +351,27 @@ class Interpreter:
                 env=env
             )
 
+        elif isinstance(statement, FunctionDeclaration):
+            self.register_user_function(
+                statement=statement
+            )
+
+        elif isinstance(statement, ReturnStatement):
+            self.execute_return_statement(
+                statement=statement,
+                env=env
+            )
+
+    def register_user_function(self, statement: FunctionDeclaration):
+        if statement.name in self.builtins.functions:
+            raise TahaRuntimeError.user_function_name_could_not_be_a_buitlin_name(
+                line=statement.location.line,
+                column=statement.location.column,
+                function_name=statement.name
+            )
+
+        self.user_defined_functions.register(statement)
+
     def execute_call_statement(self, statement: CallStatement, env: Environment):
         self.execute_call_expression(
             expr=statement.call,
@@ -387,34 +415,96 @@ class Interpreter:
                 )
 
     def execute_call_expression(self, expr: CallExpression, env:Environment):
-        expr_callee = expr.callee
 
-        if not isinstance(expr_callee, Identifier):
+        if not isinstance(expr.callee, Identifier):
             raise TahaRuntimeError.invalid_function_callee(
-                line=expr_callee.location.line,
-                column=expr_callee.location.column,
-                got=type(expr_callee).__name__
-            )
-
-        function_name = expr_callee.name
-        func, expected_count = self.builtins.get(expr_callee.name, expr_callee.location)
-
-        if len(expr.arguments) != expected_count:
-            raise TahaRuntimeError.invalid_function_argument_counts(
                 line=expr.location.line,
                 column=expr.location.column,
-                got_arguments=len(expr.arguments),
-                expected_arguments=expected_count,
-                function_name=function_name
+                got=type(expr.callee).__name__
             )
-        
+
+        expr_callee = expr.callee
+
+        function_name = expr_callee.name
+
+        function = self.resolve_function(name=function_name, location=expr_callee.location)
+
         args = []
 
         for argument in expr.arguments:
             value = self.execute_expression(argument, env)
             args.append((value, argument.location))
-        
+
+        if isinstance(function, FunctionDeclaration):
+            try:
+                self.execute_user_function(
+                    func=function,
+                    args=args,
+                    env=env,
+                    location=expr.location
+                )
+
+            except ReturnSignal as signal:
+                return signal.value
+
+        elif isinstance(function, tuple):
+
+            if len(expr.arguments) != function[1]:
+                raise TahaRuntimeError.invalid_function_argument_counts(
+                    line=expr.location.line,
+                    column=expr.location.column,
+                    got_arguments=len(expr.arguments),
+                    expected_arguments=function[1],
+                    function_name=function_name
+                )
+
+            return self.execute_builtin_function(func=function[0], args=args)
+
+        return None
+
+    def execute_builtin_function(self, func, args):
         return func(*args[0])
+
+    def execute_user_function(
+            self, 
+            func: FunctionDeclaration,
+            args: list[tuple], 
+            env: Environment, 
+            location: SourceLocation
+        ):
+
+        if len(func.parameters) != len(args):
+            raise TahaRuntimeError.invalid_function_argument_counts(
+                line=location.line,
+                column=location.column,
+                function_name=func.name,
+                expected_arguments=len(func.parameters),
+                got_arguments=len(args)
+            )
+
+        local_env = Environment(parent=env)
+
+        for parameter, arg in zip(func.parameters, args):
+            local_env.define(name=parameter.name, value=arg[0], source_location=parameter.location)
+
+        for statement in func.body.statements:
+            self.execute_statement(
+                statement=statement,
+                env=local_env
+            )
+
+    def resolve_function(self, name: str, location):
+        if name in self.builtins.functions:
+            return self.builtins.get(name=name, location=location)
+        
+        elif name in self.user_defined_functions.functions:
+            return self.user_defined_functions.get(name=name, location=location)
+
+        raise TahaRuntimeError.trying_to_access_undefined_function(
+            line=location.line,
+            column=location.column,
+            function_name=name
+        )
 
     def execute_assignment_statement(
         self,
@@ -456,7 +546,7 @@ class Interpreter:
                 line=statement.location.line,
                 column=statement.location.column,
                 name=statement.name
-            )   
+            )
 
         value = self.execute_expression(statement.value, env)
         variable = env.get(statement.name, statement.location)
@@ -628,6 +718,18 @@ class Interpreter:
 
         for _ in range(times_value):
             self.execute_block_statement(statement=statement.body, env=env)
+
+    def execute_return_statement(self, statement: ReturnStatement, env: Environment):
+        if statement.value is None:
+            raise ReturnSignal(
+                value=None
+            )
+
+        value = self.execute_expression(expr=statement.value, env=env)
+
+        raise ReturnSignal(
+            value=value
+        )
 
     def is_number(self, value: object) -> bool:
         return type(value) in (int, float)

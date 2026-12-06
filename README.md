@@ -694,7 +694,6 @@ repeat (0) {
 
 The loop body is skipped completely.
 
-
 ### Single Line Comments (NEW in 1.1.0)
 
 TahaLang supports single-line comments.
@@ -705,6 +704,107 @@ Comments are ignored by the interpreter.
 let a = 10 @ Defining a variable
 @ Comment
 print(a) @ Printing
+```
+
+## Function Defining Execution (NEW in 1.1.0)
+
+### Overview
+
+TahaLang supports user-defined functions, allowing developers to encapsulate reusable logic, pass arguments, and return values.
+
+Function execution is handled by the Interpreter and integrates with the existing AST, Environment, and function registry architecture.
+
+We can define functions using `function` keyword.
+```text
+function function_name(parameters) {
+    statements
+}
+```
+
+### Function Registration
+
+When the Interpreter encounters a `FunctionDeclaration`, it registers the function in the `UserFunctionRegistry`.
+
+Each function declaration contains:
+
+- `name`: Function identifier.
+- `parameters`: List of function parameters.
+- `body`: Function body represented by a `BlockStatement`.
+- `location`: Source location of the declaration.
+
+User-defined functions cannot use the same names as built-in functions. Attempting to declare a function with a built-in name raises a `TahaRuntimeError`.
+
+### Function Resolution
+
+When a function call is evaluated, the Interpreter resolves its callee.
+
+The resolution process distinguishes between:
+
+1. Built-in functions registered in `BuiltinRegistry`.
+2. User-defined functions registered in `UserFunctionRegistry`.
+
+If the function does not exist, the Interpreter raises a `TahaRuntimeError`.
+
+The callee must be an `Identifier`.
+
+### Argument Evaluation
+
+Before executing a function, its arguments are evaluated.
+
+The evaluated arguments retain their source locations, allowing runtime errors to report meaningful line and column information.
+
+The Interpreter validates the number of supplied arguments against the function's parameter count.
+
+An invalid argument count raises a `TahaRuntimeError`.
+
+### User Function Execution
+
+Each user-defined function executes inside its own local environment.
+
+The local environment is created with the caller's environment as its parent:
+
+- Local variables take precedence over variables in outer environments.
+- Functions can access variables from their outer environment.
+- Parameters are defined in the local environment.
+- Local variables do not leak into the outer environment.
+
+Arguments are bound to parameters in declaration order.
+
+### Return Statements
+
+Functions support explicit return statements.
+
+A return statement:
+
+- Evaluates its expression, if one is provided.
+- Immediately exits the current function.
+- Returns the evaluated value to the caller.
+
+A return statement without an expression returns `None`.
+
+If execution reaches the end of a function without encountering a return statement, the function also returns `None`.
+
+The interpreter uses an internal return signal to propagate return statements through nested statement execution until the function execution boundary handles the signal.
+
+### Built-in Function Compatibility
+
+Function execution preserves compatibility with existing built-in functions.
+
+Built-in functions receive evaluated argument values along with their source locations, allowing them to report precise runtime errors.
+
+### Architecture
+
+The function execution flow can be summarized as:
+
+`FunctionDeclaration → UserFunctionRegistry → Function Resolution → Argument Evaluation → Local Environment → Statement Execution → Return Value`
+
+### Example
+```taha
+function say(content) {
+    return content
+}
+
+print(say("Hello"))
 ```
 
 ## Error Handling
@@ -770,6 +870,7 @@ Examples include:
 - The `times` expression evaluates to a negative integer.
 - Function name is already defined.
 - Calling an undefined function.
+- User function name couldn't be a buitlin name.
 
 ### Error Information
 
@@ -882,7 +983,6 @@ Potential directions for future versions include:
 - Expanded standard functionality
 - More comprehensive language tests
 - Further interpreter optimizations
-- Adding User-defined Functions (In progress)
 
 ## Author
 
@@ -894,7 +994,7 @@ GitHub: [@Tahapishnahad](https://github.com/Tahapishnahad)
 
 This project was designed and implemented by **Taha Pishnahad**.
 
-AI assistance was used during development for technical discussions, code reviews, debugging guidance, and assistance with writing some of the automated tests.
+AI assistance was used during development for technical discussions, code reviews and debugging guidance.
 
 The project architecture, implementation decisions, and final development work were directed and carried out by the author.
 

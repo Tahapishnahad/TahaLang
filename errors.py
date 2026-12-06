@@ -226,3 +226,16 @@ class TahaRuntimeError(TahaLangError):
     @classmethod
     def trying_to_access_undefined_function(cls, line, column, function_name):
         return cls(f"{function_name!r} is not defined yet.", line, column)
+
+    @classmethod
+    def user_function_name_could_not_be_a_buitlin_name(
+        cls,
+        line,
+        column,
+        function_name
+    ):
+        return cls(f"User-defined function {function_name!r} could not be same with a builtin name.", line, column)
+
+class ReturnSignal(Exception):
+    def __init__(self, value):
+        self.value = value
