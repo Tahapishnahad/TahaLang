@@ -106,6 +106,12 @@ TahaLang/
 ├── function_registry.py
 ├── diagnostics.py
 │
+├── examples/
+│   ├── factorial.taha
+│   ├── is_prime.taha
+│   ├── power.taha
+│   └── sum_list.taha
+│
 ├── tests/
 │   ├── __init__.py
 │   ├── test_lexer.py
