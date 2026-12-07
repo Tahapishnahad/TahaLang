@@ -5,41 +5,39 @@ from ast_nodes import *
 from taha_builtins import BuiltinRegistry
 from function_registry import UserFunctionRegistry
 
+
 class Environment:
     def __init__(self, parent=None):
         self.variables = {}
         self.parent = parent
 
-
-    def define(self, name : str, value : object, source_location : SourceLocation):
+    def define(
+        self, name: str, value: object, source_location: SourceLocation
+    ):
         if name in self.variables:
             raise TahaRuntimeError.variable_already_defined(
                 name=name,
                 line=source_location.line,
-                column=source_location.column
+                column=source_location.column,
             )
 
         self.variables[name] = value
 
-
-    def get(self, name : str, source_location : SourceLocation):
+    def get(self, name: str, source_location: SourceLocation):
         if name in self.variables:
             return self.variables[name]
         else:
-            current_environment : Environment = self.parent
+            current_environment: Environment = self.parent
 
             while current_environment is not None:
                 if name in current_environment.variables:
                     return current_environment.variables[name]
-                
+
                 current_environment = current_environment.parent
 
         raise TahaRuntimeError.undefined_variable(
-            name=name,
-            line=source_location.line,
-            column=source_location.column
+            name=name, line=source_location.line, column=source_location.column
         )
-
 
     def exists(self, name: str) -> bool:
         current_environment = self
@@ -63,21 +61,14 @@ class Environment:
             current_env = current_env.parent
 
         raise TahaRuntimeError.undefined_variable_assignment(
-            line=location.line,
-            column=location.column,
-            name=name
+            line=location.line, column=location.column, name=name
         )
-        
 
 
 class Interpreter:
 
-    def __init__(
-            self,
-            env: Environment, 
-            builtins: BuiltinRegistry
-        ):
-        
+    def __init__(self, env: Environment, builtins: BuiltinRegistry):
+
         self.env = env
         self.builtins = builtins
         self.user_defined_functions = UserFunctionRegistry()
@@ -88,12 +79,16 @@ class Interpreter:
 
     def execute_expression(self, expr: Expression, env: Environment) -> object:
 
-        if isinstance(expr, NumberLiteral) or isinstance(expr, StringLiteral) or isinstance(expr, BooleanLiteral):
+        if (
+            isinstance(expr, NumberLiteral)
+            or isinstance(expr, StringLiteral)
+            or isinstance(expr, BooleanLiteral)
+        ):
             return expr.value
-        
+
         elif isinstance(expr, Identifier):
             return env.get(expr.name, expr.location)
-        
+
         elif isinstance(expr, BinaryExpression):
             left_value = self.execute_expression(expr.left, env=env)
             right_value = self.execute_expression(expr.right, env=env)
@@ -106,35 +101,41 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="PLUS can only apply to two numbers or two strings.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
-                
+
                 case TokenType.MINUS:
-                    if self.is_number(left_value) and self.is_number(right_value):
+                    if self.is_number(left_value) and self.is_number(
+                        right_value
+                    ):
                         return left_value - right_value
                     else:
                         raise TahaRuntimeError.type_error(
                             message="MINUS can only apply to two numbers.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
-                
+
                 case TokenType.STAR:
-                    if self.is_number(left_value) and self.is_number(right_value):
+                    if self.is_number(left_value) and self.is_number(
+                        right_value
+                    ):
                         return left_value * right_value
                     else:
                         raise TahaRuntimeError.type_error(
                             message="STAR can only apply to two numbers.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
-                
+
                 case TokenType.SLASH:
-                    if self.is_number(left_value) and self.is_number(right_value):
+                    if self.is_number(left_value) and self.is_number(
+                        right_value
+                    ):
                         if right_value == 0:
                             raise TahaRuntimeError.division_by_zero(
                                 line=expr.right.location.line,
-                                column=expr.right.location.column
+                                column=expr.right.location.column,
                             )
                         return left_value / right_value
 
@@ -142,15 +143,17 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="SLASH can only apply to two numbers.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
 
                 case TokenType.PERCENT:
-                    if self.is_number(left_value) and self.is_number(right_value):
+                    if self.is_number(left_value) and self.is_number(
+                        right_value
+                    ):
                         if right_value == 0:
                             raise TahaRuntimeError.division_by_zero(
                                 line=expr.right.location.line,
-                                column=expr.right.location.column
+                                column=expr.right.location.column,
                             )
                         return left_value % right_value
 
@@ -158,9 +161,8 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="PERCENT can only apply to two numbers.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
-
 
                 case TokenType.EQUAL_EQUAL:
                     return self.are_equal(left_value, right_value)
@@ -175,7 +177,7 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="LESS can only apply to two numbers or two strings.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
 
                 case TokenType.GREATER:
@@ -185,7 +187,7 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="GREATER can only apply to two numbers or two strings.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
 
                 case TokenType.LESS_EQUAL:
@@ -195,7 +197,7 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="LESS_EQUAL can only apply to two numbers or two strings.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
 
                 case TokenType.GREATER_EQUAL:
@@ -205,7 +207,7 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="GREATER_EQUAL can only apply to two numbers or two strings.",
                             line=expr.location.line,
-                            column=expr.location.column
+                            column=expr.location.column,
                         )
 
         elif isinstance(expr, UnaryExpression):
@@ -217,19 +219,19 @@ class Interpreter:
                         raise TahaRuntimeError.type_error(
                             message="MINUS can only apply to INT or FLOAT.",
                             line=expr.operand.location.line,
-                            column=expr.operand.location.column
+                            column=expr.operand.location.column,
                         )
-                    
+
                     return -operand
-                
+
                 case TokenType.BANG:
                     if type(operand) is not bool:
                         raise TahaRuntimeError.type_error(
                             message="BANG can only apply to BOOLEAN.",
                             line=expr.operand.location.line,
-                            column=expr.operand.location.column
+                            column=expr.operand.location.column,
                         )
-                    
+
                     return not operand
 
         elif isinstance(expr, ListExpression):
@@ -241,7 +243,7 @@ class Interpreter:
                 if isinstance(value, list):
                     raise TahaRuntimeError.nested_list(
                         line=element.location.line,
-                        column=element.location.column
+                        column=element.location.column,
                     )
 
                 list_elements.append(value)
@@ -255,9 +257,8 @@ class Interpreter:
                 raise TahaRuntimeError.invalid_object_for_index_expression(
                     line=expr.object.location.line,
                     column=expr.object.location.column,
-                    got=type(expr_object).__name__
+                    got=type(expr_object).__name__,
                 )
-
 
             expr_index = self.execute_expression(expr.index, env)
 
@@ -265,32 +266,32 @@ class Interpreter:
                 raise TahaRuntimeError.invalid_type_index(
                     got=expr_index,
                     line=expr.index.location.line,
-                    column=expr.index.location.column
+                    column=expr.index.location.column,
                 )
 
             if expr_index < 0:
                 raise TahaRuntimeError.negative_index(
                     got=expr_index,
                     line=expr.index.location.line,
-                    column=expr.index.location.column
+                    column=expr.index.location.column,
                 )
 
             if expr_index >= len(expr_object):
-                max_index = len(expr_object)-1
+                max_index = len(expr_object) - 1
 
                 if max_index == -1:
                     raise TahaRuntimeError.zero_index(
                         line=expr.index.location.line,
-                        column=expr.index.location.column
+                        column=expr.index.location.column,
                     )
 
                 raise TahaRuntimeError.invalid_index(
                     max_index=max_index,
                     got_index=expr_index,
                     line=expr.index.location.line,
-                    column=expr.index.location.column
+                    column=expr.index.location.column,
                 )
-            
+
             return expr_object[expr_index]
 
         elif isinstance(expr, CallExpression):
@@ -298,94 +299,65 @@ class Interpreter:
 
     def execute_statement(self, statement: Statement, env: Environment):
         if isinstance(statement, LetStatement):
-            self.execute_let_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_let_statement(statement=statement, env=env)
 
         elif isinstance(statement, IfStatement):
-            self.execute_if_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_if_statement(statement=statement, env=env)
 
         elif isinstance(statement, BlockStatement):
-            self.execute_block_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_block_statement(statement=statement, env=env)
 
         elif isinstance(statement, CallStatement):
-            self.execute_call_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_call_statement(statement=statement, env=env)
 
         elif isinstance(statement, AssignmentStatement):
-            self.execute_assignment_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_assignment_statement(statement=statement, env=env)
 
         elif isinstance(statement, CompoundAssignmentStatement):
             self.execute_compound_assignment_statement(
-                statement=statement,
-                env=env
+                statement=statement, env=env
             )
 
         elif isinstance(statement, WhileStatement):
-            self.execute_while_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_while_statement(statement=statement, env=env)
 
         elif isinstance(statement, ForStatement):
-            self.execute_for_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_for_statement(statement=statement, env=env)
 
         elif isinstance(statement, RepeatStatement):
-            self.execute_repeat_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_repeat_statement(statement=statement, env=env)
 
         elif isinstance(statement, FunctionDeclaration):
-            self.register_user_function(
-                statement=statement
-            )
+            self.register_user_function(statement=statement)
 
         elif isinstance(statement, ReturnStatement):
-            self.execute_return_statement(
-                statement=statement,
-                env=env
-            )
+            self.execute_return_statement(statement=statement, env=env)
 
     def register_user_function(self, statement: FunctionDeclaration):
         if statement.name in self.builtins.functions:
             raise TahaRuntimeError.user_function_name_could_not_be_a_buitlin_name(
                 line=statement.location.line,
                 column=statement.location.column,
-                function_name=statement.name
+                function_name=statement.name,
             )
 
         self.user_defined_functions.register(statement)
 
-    def execute_call_statement(self, statement: CallStatement, env: Environment):
-        self.execute_call_expression(
-            expr=statement.call,
-            env=env
-        )
+    def execute_call_statement(
+        self, statement: CallStatement, env: Environment
+    ):
+        self.execute_call_expression(expr=statement.call, env=env)
 
     def execute_let_statement(self, statement: LetStatement, env: Environment):
         env.define(
             name=statement.name,
             value=self.execute_expression(expr=statement.value, env=env),
-            source_location=statement.location
+            source_location=statement.location,
         )
 
-    def execute_block_statement(self, statement: BlockStatement, env:Environment):
+    def execute_block_statement(
+        self, statement: BlockStatement, env: Environment
+    ):
         child_env = Environment(parent=env)
         inner_statements = statement.statements
 
@@ -393,41 +365,43 @@ class Interpreter:
             self.execute_statement(statement=statement, env=child_env)
 
     def execute_if_statement(self, statement: IfStatement, env: Environment):
-        condition_value = self.execute_expression(expr=statement.condition, env=env)
+        condition_value = self.execute_expression(
+            expr=statement.condition, env=env
+        )
 
         if type(condition_value) is not bool:
             raise TahaRuntimeError.type_error(
                 message="IF condition must evaluate to BOOLEAN.",
                 line=statement.condition.location.line,
-                column=statement.condition.location.column
+                column=statement.condition.location.column,
             )
 
         if condition_value:
             self.execute_block_statement(
-                statement=statement.then_branch,
-                env=env
+                statement=statement.then_branch, env=env
             )
         else:
             if statement.else_branch is not None:
                 self.execute_block_statement(
-                    statement=statement.else_branch,
-                    env=env
+                    statement=statement.else_branch, env=env
                 )
 
-    def execute_call_expression(self, expr: CallExpression, env:Environment):
+    def execute_call_expression(self, expr: CallExpression, env: Environment):
 
         if not isinstance(expr.callee, Identifier):
             raise TahaRuntimeError.invalid_function_callee(
                 line=expr.location.line,
                 column=expr.location.column,
-                got=type(expr.callee).__name__
+                got=type(expr.callee).__name__,
             )
 
         expr_callee = expr.callee
 
         function_name = expr_callee.name
 
-        function = self.resolve_function(name=function_name, location=expr_callee.location)
+        function = self.resolve_function(
+            name=function_name, location=expr_callee.location
+        )
 
         args = []
 
@@ -438,10 +412,7 @@ class Interpreter:
         if isinstance(function, FunctionDeclaration):
             try:
                 self.execute_user_function(
-                    func=function,
-                    args=args,
-                    env=env,
-                    location=expr.location
+                    func=function, args=args, env=env, location=expr.location
                 )
 
             except ReturnSignal as signal:
@@ -455,7 +426,7 @@ class Interpreter:
                     column=expr.location.column,
                     got_arguments=len(expr.arguments),
                     expected_arguments=function[1],
-                    function_name=function_name
+                    function_name=function_name,
                 )
 
             return self.execute_builtin_function(func=function[0], args=args)
@@ -466,12 +437,12 @@ class Interpreter:
         return func(*args[0])
 
     def execute_user_function(
-            self, 
-            func: FunctionDeclaration,
-            args: list[tuple], 
-            env: Environment, 
-            location: SourceLocation
-        ):
+        self,
+        func: FunctionDeclaration,
+        args: list[tuple],
+        env: Environment,
+        location: SourceLocation,
+    ):
 
         if len(func.parameters) != len(args):
             raise TahaRuntimeError.invalid_function_argument_counts(
@@ -479,45 +450,44 @@ class Interpreter:
                 column=location.column,
                 function_name=func.name,
                 expected_arguments=len(func.parameters),
-                got_arguments=len(args)
+                got_arguments=len(args),
             )
 
         local_env = Environment(parent=env)
 
         for parameter, arg in zip(func.parameters, args):
-            local_env.define(name=parameter.name, value=arg[0], source_location=parameter.location)
+            local_env.define(
+                name=parameter.name,
+                value=arg[0],
+                source_location=parameter.location,
+            )
 
         for statement in func.body.statements:
-            self.execute_statement(
-                statement=statement,
-                env=local_env
-            )
+            self.execute_statement(statement=statement, env=local_env)
 
     def resolve_function(self, name: str, location):
         if name in self.builtins.functions:
             return self.builtins.get(name=name, location=location)
-        
+
         elif name in self.user_defined_functions.functions:
-            return self.user_defined_functions.get(name=name, location=location)
+            return self.user_defined_functions.get(
+                name=name, location=location
+            )
 
         raise TahaRuntimeError.trying_to_access_undefined_function(
-            line=location.line,
-            column=location.column,
-            function_name=name
+            line=location.line, column=location.column, function_name=name
         )
 
     def execute_assignment_statement(
-        self,
-        statement: AssignmentStatement,
-        env: Environment
+        self, statement: AssignmentStatement, env: Environment
     ):
 
         if not env.exists(statement.name):
             raise TahaRuntimeError.undefined_variable_assignment(
                 line=statement.location.line,
                 column=statement.location.column,
-                name=statement.name
-            )   
+                name=statement.name,
+            )
 
         value = self.execute_expression(statement.value, env)
         variable = env.get(statement.name, statement.location)
@@ -527,25 +497,21 @@ class Interpreter:
                 line=statement.value.location.line,
                 column=statement.value.location.column,
                 got=type(value).__name__,
-                expected=type(variable).__name__
+                expected=type(variable).__name__,
             )
 
         env.assign(
-            name=statement.name,
-            value=value,
-            location=statement.location
+            name=statement.name, value=value, location=statement.location
         )
 
     def execute_compound_assignment_statement(
-        self,
-        statement: CompoundAssignmentStatement,
-        env: Environment
+        self, statement: CompoundAssignmentStatement, env: Environment
     ):
         if not env.exists(statement.name):
             raise TahaRuntimeError.undefined_variable_assignment(
                 line=statement.location.line,
                 column=statement.location.column,
-                name=statement.name
+                name=statement.name,
             )
 
         value = self.execute_expression(statement.value, env)
@@ -554,10 +520,10 @@ class Interpreter:
         operator = statement.operator
 
         result = self.get_compound_assignment_value(
-                variable=variable,
-                value=value,
-                operator=operator,
-                location=statement.location
+            variable=variable,
+            value=value,
+            operator=operator,
+            location=statement.location,
         )
 
         if not self.is_compatible_type(result, variable):
@@ -565,22 +531,20 @@ class Interpreter:
                 line=statement.value.location.line,
                 column=statement.value.location.column,
                 got=type(result).__name__,
-                expected=type(variable).__name__
+                expected=type(variable).__name__,
             )
 
         env.assign(
-            name=statement.name,
-            value=result,
-            location=statement.location
+            name=statement.name, value=result, location=statement.location
         )
 
     def get_compound_assignment_value(
-            self, 
-            variable: object, 
-            value: object, 
-            operator: TokenType,
-            location: SourceLocation
-        ) -> object:
+        self,
+        variable: object,
+        value: object,
+        operator: TokenType,
+        location: SourceLocation,
+    ) -> object:
 
         match operator:
             case TokenType.PLUS_EQUAL:
@@ -588,9 +552,9 @@ class Interpreter:
                     raise TahaRuntimeError.type_error(
                         message="PLUS can only apply to two numbers or two strings.",
                         line=location.line,
-                        column=location.column
+                        column=location.column,
                     )
-                
+
                 return variable + value
 
             case TokenType.MINUS_EQUAL:
@@ -598,17 +562,17 @@ class Interpreter:
                     raise TahaRuntimeError.type_error(
                         message="MINUS can only apply to two numbers.",
                         line=location.line,
-                        column=location.column
+                        column=location.column,
                     )
-                
+
                 return variable - value
 
             case TokenType.STAR_EQUAL:
                 if not (self.is_number(value) and self.is_number(variable)):
-                  raise TahaRuntimeError.type_error(
+                    raise TahaRuntimeError.type_error(
                         message="STAR can only apply to two numbers.",
                         line=location.line,
-                        column=location.column
+                        column=location.column,
                     )
                 return variable * value
 
@@ -617,15 +581,14 @@ class Interpreter:
                     raise TahaRuntimeError.type_error(
                         message="SLASH can only apply to two numbers.",
                         line=location.line,
-                        column=location.column
+                        column=location.column,
                     )
-                
+
                 if value == 0:
                     raise TahaRuntimeError.division_by_zero(
-                        line=location.line,
-                        column=location.column
+                        line=location.line, column=location.column
                     )
-                
+
                 return variable / value
 
             case TokenType.PERCENT_EQUAL:
@@ -633,13 +596,12 @@ class Interpreter:
                     raise TahaRuntimeError.type_error(
                         message="PERCENT can only apply to two numbers.",
                         line=location.line,
-                        column=location.column
+                        column=location.column,
                     )
-                
+
                 if value == 0:
                     raise TahaRuntimeError.division_by_zero(
-                        line=location.line,
-                        column=location.column
+                        line=location.line, column=location.column
                     )
 
                 return variable % value
@@ -648,18 +610,22 @@ class Interpreter:
                 raise TahaRuntimeError.type_error(
                     message="Invalid operator for assignment",
                     line=location.line,
-                    column=location.column
+                    column=location.column,
                 )
 
-    def execute_while_statement(self, statement: WhileStatement, env: Environment):
+    def execute_while_statement(
+        self, statement: WhileStatement, env: Environment
+    ):
 
-        while condition_value := self.execute_expression(expr=statement.condition, env=env):
+        while condition_value := self.execute_expression(
+            expr=statement.condition, env=env
+        ):
 
             if type(condition_value) != bool:
                 raise TahaRuntimeError.unexpected_while_condition_type(
                     line=statement.condition.location.line,
                     column=statement.condition.location.column,
-                    condition_type=type(condition_value).__name__
+                    condition_type=type(condition_value).__name__,
                 )
 
             for statement_ in statement.body.statements:
@@ -671,13 +637,13 @@ class Interpreter:
         self.execute_let_statement(statement=statement.init, env=loop_env)
 
         if not (
-            isinstance(statement.update, AssignmentStatement) or 
-            isinstance(statement.update, CompoundAssignmentStatement)
+            isinstance(statement.update, AssignmentStatement)
+            or isinstance(statement.update, CompoundAssignmentStatement)
         ):
             raise TahaRuntimeError.unexpected_for_update_statement_type(
                 line=statement.update.location.line,
                 column=statement.update.location.column,
-                update_type=type(statement.update).__name__
+                update_type=type(statement.update).__name__,
             )
 
         while True:
@@ -688,60 +654,64 @@ class Interpreter:
                 raise TahaRuntimeError.unexpected_for_condition_type(
                     line=statement.condition.location.line,
                     column=statement.condition.location.column,
-                    condition_type=type(condition).__name__
+                    condition_type=type(condition).__name__,
                 )
 
             if condition:
 
                 self.execute_block_statement(statement.body, loop_env)
-                self.execute_statement(statement=statement.update, env=loop_env)
+                self.execute_statement(
+                    statement=statement.update, env=loop_env
+                )
 
             else:
                 return
 
-    def execute_repeat_statement(self, statement: RepeatStatement, env: Environment):
+    def execute_repeat_statement(
+        self, statement: RepeatStatement, env: Environment
+    ):
         times_value = self.execute_expression(statement.times, env=env)
 
         if type(times_value) != int:
             raise TahaRuntimeError.unexpected_repeat_times_expression_type(
                 line=statement.times.location.line,
                 column=statement.times.location.column,
-                times_type=type(times_value).__name__
+                times_type=type(times_value).__name__,
             )
 
         if times_value < 0:
             raise TahaRuntimeError.unexpected_repeat_times_expression_range(
                 line=statement.times.location.line,
                 column=statement.times.location.column,
-                times_value=times_value
+                times_value=times_value,
             )
 
         for _ in range(times_value):
             self.execute_block_statement(statement=statement.body, env=env)
 
-    def execute_return_statement(self, statement: ReturnStatement, env: Environment):
+    def execute_return_statement(
+        self, statement: ReturnStatement, env: Environment
+    ):
         if statement.value is None:
-            raise ReturnSignal(
-                value=None
-            )
+            raise ReturnSignal(value=None)
 
         value = self.execute_expression(expr=statement.value, env=env)
 
-        raise ReturnSignal(
-            value=value
-        )
+        raise ReturnSignal(value=value)
 
     def is_number(self, value: object) -> bool:
         return type(value) in (int, float)
 
     def can_compare_order(self, left: object, right: object) -> bool:
         if (
-            self.is_number(left) and self.is_number(right) or
-            type(left) is str and type(right) is str
+            self.is_number(left)
+            and self.is_number(right)
+            or type(left) is str
+            and type(right) is str
         ):
             return True
 
-        return  False
+        return False
 
     def is_compatible_type(self, old_value, new_value):
         if self.is_number(old_value) and self.is_number(new_value):
@@ -750,11 +720,9 @@ class Interpreter:
         return type(old_value) == type(new_value)
 
     def are_equal(self, left: object, right: object) -> bool:
-        if (
-            (type(left) is bool and type(right) is not bool) or
-            (type(left) is not bool and type(right) is bool)
+        if (type(left) is bool and type(right) is not bool) or (
+            type(left) is not bool and type(right) is bool
         ):
             return False
         else:
             return left == right
-

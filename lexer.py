@@ -1,4 +1,4 @@
-#lexer.py
+# lexer.py
 
 from tokens import Token, TokenType
 from errors import LexicalError
@@ -11,7 +11,7 @@ SINGLE_CHAR_TOKENS = {
     "[": TokenType.LEFT_SQBRACKET,
     "]": TokenType.RIGHT_SQBRACKET,
     ",": TokenType.COMMA,
-    ";": TokenType.SEMICOLON
+    ";": TokenType.SEMICOLON,
 }
 
 COMPOUND_OPERATOR_STARTS = {"=", "<", ">", "!", "+", "-", "*", "/", "%"}
@@ -26,10 +26,11 @@ KEYWORDS = {
     "for": TokenType.FOR,
     "repeat": TokenType.REPEAT,
     "function": TokenType.FUNCTION,
-    "return": TokenType.RETURN
+    "return": TokenType.RETURN,
 }
 
-ESCAPE_ALLOWED = {"n", "t", "\\", "\""}
+ESCAPE_ALLOWED = {"n", "t", "\\", '"'}
+
 
 class Lexer:
 
@@ -39,7 +40,6 @@ class Lexer:
         self.tokens = []
         self.line = 1
         self.column = 1
-
 
     def scan_tokens(self):
         while not self.is_at_end():
@@ -60,31 +60,30 @@ class Lexer:
             elif self.is_alpha():
                 self.scan_identifier()
 
-            elif self.peek() in SINGLE_CHAR_TOKENS or self.peek() in COMPOUND_OPERATOR_STARTS:
+            elif (
+                self.peek() in SINGLE_CHAR_TOKENS
+                or self.peek() in COMPOUND_OPERATOR_STARTS
+            ):
                 self.scan_operator()
 
-            elif self.peek() == "\"":
+            elif self.peek() == '"':
                 self.scan_string()
 
             else:
                 raise LexicalError.unexpected_character(
-                    self.peek(),
-                    self.line,
-                    self.column
+                    self.peek(), self.line, self.column
                 )
-                
 
         self.tokens.append(
             Token(
                 type=TokenType.EOF,
                 value="",
                 line=self.line,
-                column=self.column
+                column=self.column,
             )
         )
 
         return self.tokens
-
 
     def scan_number(self):
         line = self.line
@@ -92,20 +91,9 @@ class Lexer:
         number = self.read_number()
 
         if "." in number:
-            self.add_token(
-                TokenType.FLOAT,
-                number,
-                line,
-                column
-            )
+            self.add_token(TokenType.FLOAT, number, line, column)
         else:
-            self.add_token(
-                TokenType.INTEGER,
-                number,
-                line,
-                column
-            )
-
+            self.add_token(TokenType.INTEGER, number, line, column)
 
     def scan_operator(self):
         if self.peek() in SINGLE_CHAR_TOKENS:
@@ -177,19 +165,13 @@ class Lexer:
         while self.is_alphanumeric():
             self.advance()
 
-        word = self.source[start:self.position]
+        word = self.source[start : self.position]
 
         if word in KEYWORDS:
             self.add_token(KEYWORDS[word], word, line, column)
 
         else:
-            self.add_token(
-                TokenType.IDENTIFIER,
-                word,
-                line,
-                column
-            )
-
+            self.add_token(TokenType.IDENTIFIER, word, line, column)
 
     def scan_string(self):
         line = self.line
@@ -197,13 +179,7 @@ class Lexer:
 
         string = self.read_string()
 
-        self.add_token(
-            TokenType.STRING,
-            string,
-            line,
-            column
-        )
-
+        self.add_token(TokenType.STRING, string, line, column)
 
     def scan_token(self, token_type, value):
         line = self.line
@@ -211,7 +187,6 @@ class Lexer:
 
         self.advance()
         self.add_token(token_type, value, line, column)
-
 
     def scan_two_tokens(self, token_type, value):
         line = self.line
@@ -222,7 +197,6 @@ class Lexer:
 
         self.add_token(token_type, value, line, column)
 
-
     def read_number(self):
         start = self.position
 
@@ -231,44 +205,41 @@ class Lexer:
 
                 if self.peek_next() is None:
                     raise LexicalError.unexpected_number(
-
-                        self.line,
-                        self.column
+                        self.line, self.column
                     )
 
-                if self.is_digit(self.peek_next()) and "." not in self.source[start:self.position]:
+                if (
+                    self.is_digit(self.peek_next())
+                    and "." not in self.source[start : self.position]
+                ):
                     self.advance()
 
                 else:
                     raise LexicalError.unexpected_number(
-
-                        self.line,
-                        self.column
+                        self.line, self.column
                     )
 
             elif self.is_digit():
                 self.advance()
 
-        final_num = self.source[start:self.position]
+        final_num = self.source[start : self.position]
         return final_num
-
 
     def read_string(self):
         string = ""
 
-        if self.peek() == "\"":
+        if self.peek() == '"':
             self.advance()
 
         while not self.is_at_end():
-            if self.peek() == "\"":
+            if self.peek() == '"':
                 self.advance()
                 return string
 
             elif self.peek() == "\\":
                 if self.peek_next() is None:
                     raise LexicalError.unterminated_string(
-                        line=self.line,
-                        column=self.column
+                        line=self.line, column=self.column
                     )
 
                 if self.peek_next() in ESCAPE_ALLOWED:
@@ -277,36 +248,24 @@ class Lexer:
                     string += self.advance()
                 else:
                     raise LexicalError.unexpected_escape(
-                        line=self.line,
-                        column=self.column
+                        line=self.line, column=self.column
                     )
 
             elif self.peek() == "\n":
                 raise LexicalError.newline_in_string(
-                    line=self.line,
-                    column=self.column
+                    line=self.line, column=self.column
                 )
 
             else:
                 string += self.peek()
                 self.advance()
 
-        raise LexicalError.unterminated_string(
-            self.line,
-            self.column
-        )
-
+        raise LexicalError.unterminated_string(self.line, self.column)
 
     def add_token(self, token_type, value, line, column):
         self.tokens.append(
-            Token(
-                type=token_type,
-                value=value,
-                line=line,
-                column=column
-            )
+            Token(type=token_type, value=value, line=line, column=column)
         )
-
 
     def advance(self):
         if self.is_at_end():
@@ -323,46 +282,32 @@ class Lexer:
 
         return char
 
-
     def peek(self):
         return None if self.is_at_end() else self.source[self.position]
-
 
     def peek_next(self):
         if self.position + 1 >= len(self.source):
             return None
         return self.source[self.position + 1]
 
-
     def skip_whitespace(self):
         while not self.is_at_end() and self.peek() in [" ", "\t"]:
             self.advance()
 
-
     def is_alpha(self):
         char = self.peek()
 
-        return (
-            char is not None
-            and (
-                "a" <= char <= "z"
-                or "A" <= char <= "Z"
-                or char == "_"
-            )
+        return char is not None and (
+            "a" <= char <= "z" or "A" <= char <= "Z" or char == "_"
         )
-
 
     def is_alphanumeric(self):
         char = self.peek()
-        return char is not None and (
-            self.is_alpha() or self.is_digit()
-        )
-
+        return char is not None and (self.is_alpha() or self.is_digit())
 
     def is_digit(self, char=None):
         char = self.peek() if char is None else char
         return char is not None and "0" <= char <= "9"
-
 
     def is_at_end(self):
         return self.position == len(self.source)

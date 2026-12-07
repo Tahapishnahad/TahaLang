@@ -13,24 +13,20 @@ from taha_builtins import (
     BuiltinRegistry,
     builtin_print,
     builtin_len,
-    block_print
+    block_print,
 )
 
 BUILTINS = {
     ("print", builtin_print, 1),
     ("len", builtin_len, 1),
-    ("block_print", block_print, 1)
+    ("block_print", block_print, 1),
 }
 
-def main():
-    arg_parser = argparse.ArgumentParser(
-        description="TahaLang Interpreter"
-    )
 
-    arg_parser.add_argument(
-        "file",
-        help="Path to the TahaLang source file"
-    )
+def main():
+    arg_parser = argparse.ArgumentParser(description="TahaLang Interpreter")
+
+    arg_parser.add_argument("file", help="Path to the TahaLang source file")
 
     args = arg_parser.parse_args()
     file_path = Path(args.file)
@@ -53,17 +49,21 @@ def main():
                 run_source(source_file.content)
             except TahaLangError as e:
                 print(
-                    ErrorRenderer(error=e, file=source_file).render(), 
-                    file=sys.stderr
+                    ErrorRenderer(error=e, file=source_file).render(),
+                    file=sys.stderr,
                 )
                 sys.exit(1)
     else:
-        print("Invalid file name. file suffix should be '.taha' for Tahalang sources.", file=sys.stderr)
+        print(
+            "Invalid file name. file suffix should be '.taha' for Tahalang sources.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 
 def validate_file_suffix(file_path: Path) -> bool:
     return file_path.suffix == ".taha"
+
 
 def run_source(source: str):
     lexer = Lexer(source=source)
@@ -75,12 +75,14 @@ def run_source(source: str):
 
     interpreter.execute_program(syntax_parser.parse(), env)
 
+
 def create_builtin_registry() -> BuiltinRegistry:
     reg = BuiltinRegistry()
     for builtin in BUILTINS:
         reg.register(builtin[0], builtin[1], builtin[2])
-        
+
     return reg
+
 
 if __name__ == "__main__":
     main()

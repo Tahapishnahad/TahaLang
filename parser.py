@@ -1,4 +1,4 @@
-#parser.py
+# parser.py
 
 from tokens import Token, TokenType
 from errors import TahaSyntaxError
@@ -26,27 +26,20 @@ from ast_nodes import (
     RepeatStatement,
     FunctionDeclaration,
     Parameter,
-    ReturnStatement
+    ReturnStatement,
 )
 
-
-UNARY_OPERATORS = {
-    TokenType.MINUS,
-    TokenType.BANG
-}
+UNARY_OPERATORS = {TokenType.MINUS, TokenType.BANG}
 
 PRECEDENCE = {
     TokenType.EQUAL_EQUAL: 1,
     TokenType.BANG_EQUAL: 1,
-
     TokenType.LESS: 2,
     TokenType.LESS_EQUAL: 2,
     TokenType.GREATER: 2,
     TokenType.GREATER_EQUAL: 2,
-
     TokenType.PLUS: 3,
     TokenType.MINUS: 3,
-
     TokenType.STAR: 4,
     TokenType.SLASH: 4,
     TokenType.PERCENT: 4,
@@ -57,8 +50,9 @@ COMPOUND_OPERATOR = {
     TokenType.MINUS_EQUAL,
     TokenType.STAR_EQUAL,
     TokenType.SLASH_EQUAL,
-    TokenType.PERCENT_EQUAL
+    TokenType.PERCENT_EQUAL,
 }
+
 
 class Parser:
     def __init__(self, tokens):
@@ -71,24 +65,20 @@ class Parser:
 
         while self.current.type != TokenType.EOF:
             self.skip_newlines()
-                
 
             if self.current.type == TokenType.EOF:
                 break
-            
-            statements.append(
-                self.parse_statement()
-            )
+
+            statements.append(self.parse_statement())
 
             if self.current.type not in (TokenType.EOF, TokenType.NEWLINE):
                 raise TahaSyntaxError.expected_eof_or_newline(
                     self.current.line,
                     self.current.column,
-                    self.current.type.name
+                    self.current.type.name,
                 )
 
         return Program(statements)
-        
 
     def parse_statement(self):
         match self.current.type:
@@ -100,13 +90,12 @@ class Parser:
 
                 if isinstance(expression, CallExpression):
                     return CallStatement(call=expression)
-                
+
                 elif isinstance(expression, Identifier):
                     return self.parse_assignment_statement(expression)
 
             case TokenType.FOR:
                 return self.parse_for_statement()
-
 
             case TokenType.IF:
                 return self.parse_if_statement()
@@ -128,24 +117,22 @@ class Parser:
                     self.current.line,
                     self.current.column,
                     Statement.__name__,
-                    self.current.type.name
+                    self.current.type.name,
                 )
 
-    
     def parse_let_statement(self):
         location = SourceLocation(self.current.line, self.current.column)
-        self.advance() # Use 'let'
+        self.advance()  # Use 'let'
 
-        identifier = self.consume(
-            TokenType.IDENTIFIER
-        )
+        identifier = self.consume(TokenType.IDENTIFIER)
 
         self.consume(TokenType.EQUAL)
 
         value = self.parse_expression()
 
-        return LetStatement(name=identifier.value, value=value, location=location)
-
+        return LetStatement(
+            name=identifier.value, value=value, location=location
+        )
 
     def parse_if_statement(self):
         location = SourceLocation(self.current.line, self.current.column)
@@ -165,13 +152,11 @@ class Parser:
                 condition=condition,
                 then_branch=then_block,
                 location=location,
-                else_branch=else_block
+                else_branch=else_block,
             )
 
         return IfStatement(
-            condition=condition,
-            then_branch=then_block,
-            location=location
+            condition=condition, then_branch=then_block, location=location
         )
 
     def parse_block_statement(self):
@@ -188,7 +173,7 @@ class Parser:
                     self.current.line,
                     self.current.column,
                     expected=TokenType.RIGHT_BRACE.name,
-                    got=TokenType.EOF.name
+                    got=TokenType.EOF.name,
                 )
 
             if self.check(TokenType.RIGHT_BRACE):
@@ -201,10 +186,7 @@ class Parser:
 
         self.consume(TokenType.RIGHT_BRACE)
 
-        return BlockStatement(
-            statements=statements,
-            location=location
-        )
+        return BlockStatement(statements=statements, location=location)
 
     def parse_assignment_statement(self, identifier: Identifier):
         operator = self.advance()
@@ -214,24 +196,24 @@ class Parser:
             return AssignmentStatement(
                 name=identifier.name,
                 value=value_expr,
-                location=identifier.location
+                location=identifier.location,
             )
-        
+
         elif operator.type in COMPOUND_OPERATOR:
             return self.parse_compound_assignment_statement(
-                identifier=identifier,
-                token_type=operator.type
+                identifier=identifier, token_type=operator.type
             )
         else:
             raise TahaSyntaxError.unexpected_token_type(
                 line=operator.line,
                 column=operator.column,
                 expected="EQUAL, PLUS_EQUAL, MINUS_EQUAL, STAR_EQUAL, SLASH_EQUAL, PERCENT_EQUAL",
-                got=operator.type.name
+                got=operator.type.name,
             )
 
-
-    def parse_compound_assignment_statement(self, identifier: Identifier, token_type: TokenType):
+    def parse_compound_assignment_statement(
+        self, identifier: Identifier, token_type: TokenType
+    ):
 
         value_expr = self.parse_expression()
 
@@ -239,7 +221,7 @@ class Parser:
             name=identifier.name,
             operator=token_type,
             value=value_expr,
-            location=identifier.location
+            location=identifier.location,
         )
 
     def parse_while_statement(self):
@@ -253,9 +235,7 @@ class Parser:
         block = self.parse_block_statement()
 
         return WhileStatement(
-            condition=condition,
-            body=block,
-            location=location
+            condition=condition, body=block, location=location
         )
 
     def parse_for_statement(self):
@@ -277,7 +257,7 @@ class Parser:
             condition=condition,
             update=update,
             body=body,
-            location=location
+            location=location,
         )
 
     def parse_repeat_statement(self):
@@ -290,22 +270,17 @@ class Parser:
 
         body = self.parse_block_statement()
 
-        return RepeatStatement(
-            times=times,
-            body=body,
-            location=location
-        )
+        return RepeatStatement(times=times, body=body, location=location)
 
     def parse_function_declaration(self):
 
         if self.is_in_function:
             raise TahaSyntaxError.nested_function(
-                line=self.current.line,
-                column=self.current.column
+                line=self.current.line, column=self.current.column
             )
 
         try:
-            location = self.get_location(self.current)  
+            location = self.get_location(self.current)
             self.advance()
             name = self.parse_primary()
 
@@ -313,50 +288,49 @@ class Parser:
                 raise TahaSyntaxError.invalid_function_name(
                     line=name.location.line,
                     column=name.location.column,
-                    got=type(name).__name__
+                    got=type(name).__name__,
                 )
-            
-            self.consume(TokenType.LEFT_PAREN)  
-            parameters = []
-            parameter_names = set() 
 
-            while self.current.type != TokenType.RIGHT_PAREN:   
+            self.consume(TokenType.LEFT_PAREN)
+            parameters = []
+            parameter_names = set()
+
+            while self.current.type != TokenType.RIGHT_PAREN:
                 if self.current.type == TokenType.COMMA:
                     raise TahaSyntaxError.unexpected_comma_in_function_parameters(
-                        line=self.current.line,
-                        column=self.current.column
-                    )   
+                        line=self.current.line, column=self.current.column
+                    )
                 if self.current.type == TokenType.RIGHT_PAREN:
-                    break   
-                parameter = self.parse_parameter()  
+                    break
+                parameter = self.parse_parameter()
                 if parameter.name in parameter_names:
                     raise TahaSyntaxError.repeated_parameter(
                         line=parameter.location.line,
                         column=parameter.location.column,
-                        name=parameter.name
-                    )   
+                        name=parameter.name,
+                    )
                 parameters.append(parameter)
-                parameter_names.add(parameter.name) 
-                if self.current.type not in (TokenType.COMMA, TokenType.RIGHT_PAREN):
+                parameter_names.add(parameter.name)
+                if self.current.type not in (
+                    TokenType.COMMA,
+                    TokenType.RIGHT_PAREN,
+                ):
                     raise TahaSyntaxError.expected_comma_or_right_paren_in_function_declaration(
-                        line=self.current.line,
-                        column=self.current.column
-                    )   
+                        line=self.current.line, column=self.current.column
+                    )
                 if self.current.type == TokenType.RIGHT_PAREN:
-                    break   
-                self.consume(TokenType.COMMA)   
+                    break
+                self.consume(TokenType.COMMA)
                 if self.current.type == TokenType.RIGHT_PAREN:
                     raise TahaSyntaxError.unexpected_comma_at_end_in_function_parameters(
-                        line=self.current.line,
-                        column=self.current.column
-                    )   
+                        line=self.current.line, column=self.current.column
+                    )
                 if self.current.type == TokenType.COMMA:
                     raise TahaSyntaxError.unexpected_comma_in_function_parameters(
-                        line=self.current.line,
-                        column=self.current.column
-                    )   
-                
-            self.consume(TokenType.RIGHT_PAREN) 
+                        line=self.current.line, column=self.current.column
+                    )
+
+            self.consume(TokenType.RIGHT_PAREN)
 
             self.is_in_function = True
 
@@ -366,7 +340,7 @@ class Parser:
                 name=name.name,
                 parameters=parameters,
                 body=body,
-                location=location
+                location=location,
             )
 
         finally:
@@ -375,8 +349,7 @@ class Parser:
     def parse_return_statement(self):
         if not self.is_in_function:
             raise TahaSyntaxError.out_of_function_return_statement(
-                line=self.current.line,
-                column=self.current.column
+                line=self.current.line, column=self.current.column
             )
 
         location = self.get_location(self.current)
@@ -384,17 +357,11 @@ class Parser:
         self.advance()
 
         if self.current.type in (TokenType.NEWLINE, TokenType.RIGHT_BRACE):
-            return ReturnStatement(
-                value=None,
-                location=location
-            )
+            return ReturnStatement(value=None, location=location)
 
         value = self.parse_expression()
 
-        return ReturnStatement(
-            value=value,
-            location=location
-        )
+        return ReturnStatement(value=value, location=location)
 
     def parse_parameter(self):
         parameter = self.parse_primary()
@@ -403,15 +370,13 @@ class Parser:
             raise TahaSyntaxError.expected_identifier(
                 line=parameter.location.line,
                 column=parameter.location.column,
-                got=type(parameter).__name__
+                got=type(parameter).__name__,
             )
 
         return Parameter(name=parameter.name, location=parameter.location)
 
-
     def parse_expression(self):
         return self.parse_binary_expression(1)
-
 
     def parse_primary(self):
         token = self.current
@@ -419,10 +384,14 @@ class Parser:
 
         match token.type:
             case TokenType.INTEGER:
-                return self._parse_literal(token, int(token.value), NumberLiteral)
+                return self._parse_literal(
+                    token, int(token.value), NumberLiteral
+                )
 
             case TokenType.FLOAT:
-                return self._parse_literal(token, float(token.value), NumberLiteral)
+                return self._parse_literal(
+                    token, float(token.value), NumberLiteral
+                )
 
             case TokenType.STRING:
                 return self._parse_literal(token, token.value, StringLiteral)
@@ -435,13 +404,10 @@ class Parser:
 
             case TokenType.LEFT_SQBRACKET:
                 return self.parse_list_expression()
-            
+
             case TokenType.IDENTIFIER:
                 self.advance()
-                return Identifier(
-                    token.value,
-                    location
-                )
+                return Identifier(token.value, location)
 
             case TokenType.LEFT_PAREN:
                 self.advance()
@@ -451,17 +417,13 @@ class Parser:
 
             case _:
                 raise TahaSyntaxError.invalid_expression(
-                    location.line,
-                    location.column
+                    location.line, location.column
                 )
 
     def _parse_literal(self, token, value, literal_class):
         self.advance()
 
-        return literal_class(
-            value,
-            self.get_location(token)
-        )
+        return literal_class(value, self.get_location(token))
 
     def parse_binary_expression(self, min_precedence: int):
         left = self.parse_unary()
@@ -481,10 +443,10 @@ class Parser:
             right = self.parse_binary_expression(precedence + 1)
 
             left = BinaryExpression(
-                left=left, 
-                operator=operator_token.type, 
+                left=left,
+                operator=operator_token.type,
                 right=right,
-                location=left.location
+                location=left.location,
             )
 
         return left
@@ -498,9 +460,7 @@ class Parser:
             operand = self.parse_unary()
 
             return UnaryExpression(
-                operand=operand,
-                operator=current_token.type,
-                location=location
+                operand=operand, operator=current_token.type, location=location
             )
 
         return self.parse_postfix()
@@ -513,34 +473,32 @@ class Parser:
             isinstance(object_expr, Identifier)
             and self.current.type == TokenType.LEFT_PAREN
         ):
-            
+
             self.consume(TokenType.LEFT_PAREN)
-            
+
             arguments = []
 
             while self.current.type != TokenType.RIGHT_PAREN:
                 if self.current.type == TokenType.COMMA:
                     raise TahaSyntaxError.unexpected_comma_in_call_expression(
-                        line=self.current.line,
-                        column=self.current.column
+                        line=self.current.line, column=self.current.column
                     )
 
-                arguments.append(
-                    self.parse_expression()
-                )
+                arguments.append(self.parse_expression())
 
-                if self.current.type not in (TokenType.COMMA, TokenType.RIGHT_PAREN):
+                if self.current.type not in (
+                    TokenType.COMMA,
+                    TokenType.RIGHT_PAREN,
+                ):
                     raise TahaSyntaxError.expected_comma_or_right_paren_in_call_expression(
-                        line=self.current.line,
-                        column=self.current.column
+                        line=self.current.line, column=self.current.column
                     )
 
                 if self.current.type == TokenType.COMMA:
                     self.advance()
                     if self.current.type == TokenType.RIGHT_PAREN:
                         raise TahaSyntaxError.unexpected_comma_at_end_in_call_expression(
-                            line=self.current.line,
-                            column=self.current.column
+                            line=self.current.line, column=self.current.column
                         )
 
             self.consume(TokenType.RIGHT_PAREN)
@@ -548,7 +506,7 @@ class Parser:
             return CallExpression(
                 callee=object_expr,
                 arguments=arguments,
-                location=object_expr.location
+                location=object_expr.location,
             )
 
         if self.current.type != TokenType.LEFT_SQBRACKET:
@@ -561,11 +519,8 @@ class Parser:
         self.consume(TokenType.RIGHT_SQBRACKET)
 
         return IndexExpression(
-            object=object_expr,
-            index=index,
-            location=object_expr.location
+            object=object_expr, index=index, location=object_expr.location
         )
-
 
     def parse_list_expression(self):
         location = SourceLocation(self.current.line, self.current.column)
@@ -578,8 +533,7 @@ class Parser:
             if self.current.type == TokenType.COMMA:
                 if not list_elements:
                     raise TahaSyntaxError.unexpected_comma_in_list_expression(
-                        line=self.current.line,
-                        column=self.current.column
+                        line=self.current.line, column=self.current.column
                     )
 
                 else:
@@ -588,28 +542,29 @@ class Parser:
 
                     if self.current.type == TokenType.COMMA:
                         raise TahaSyntaxError.unexpected_comma_in_list_expression(
-                            line=self.current.line,
-                            column=self.current.column
+                            line=self.current.line, column=self.current.column
                         )
 
             if waiting_for_element:
-                
+
                 list_elements.append(self.parse_expression())
                 waiting_for_element = False
 
-            if self.current.type not in (TokenType.COMMA, TokenType.RIGHT_SQBRACKET):
+            if self.current.type not in (
+                TokenType.COMMA,
+                TokenType.RIGHT_SQBRACKET,
+            ):
                 raise TahaSyntaxError.unexpected_token_type(
                     line=self.current.line,
                     column=self.current.column,
                     expected="COMMA, RIGHT_SQBRACKET",
-                    got=self.current.type
+                    got=self.current.type,
                 )
-
 
         self.consume(TokenType.RIGHT_SQBRACKET)
 
         return ListExpression(elements=list_elements, location=location)
-            
+
     @property
     def current(self) -> Token:
         return self.tokens[self.position]
@@ -621,34 +576,35 @@ class Parser:
     @tokens.setter
     def tokens(self, tokens):
 
-        validate_eof_count = sum(
-            token.type == TokenType.EOF
-            for token in tokens
-        ) == 1
-        
-        if len(tokens) == 0:
-            raise ValueError("Inner Error: Empty tokens is invalid. checkout lexer.py")
-
-        validate_types = all(
-            isinstance(token, Token)
-            for token in tokens
+        validate_eof_count = (
+            sum(token.type == TokenType.EOF for token in tokens) == 1
         )
+
+        if len(tokens) == 0:
+            raise ValueError(
+                "Inner Error: Empty tokens is invalid. checkout lexer.py"
+            )
+
+        validate_types = all(isinstance(token, Token) for token in tokens)
 
         if not validate_types:
             raise ValueError("Inner Error: 'tokens' members must be Token.")
 
-
         validate_eof_position = tokens[-1].type == TokenType.EOF
 
         if not validate_eof_count or not validate_eof_position:
-            raise ValueError("Inner Error: EOF not found or It's at incorrect position. checkout lexer.py")
+            raise ValueError(
+                "Inner Error: EOF not found or It's at incorrect position. checkout lexer.py"
+            )
 
         self._tokens = list(tokens)
 
     def advance(self) -> Token:
 
-        if self.position > len(self.tokens)-1 or self.position < 0:
-            raise ValueError("Inner Error: Invalid position for current tokens list.")
+        if self.position > len(self.tokens) - 1 or self.position < 0:
+            raise ValueError(
+                "Inner Error: Invalid position for current tokens list."
+            )
 
         if self.current.type == TokenType.EOF:
             return self.current
@@ -658,10 +614,10 @@ class Parser:
 
         return current_token
 
-    def check(self, token_type:TokenType) -> bool:
+    def check(self, token_type: TokenType) -> bool:
         return self.current.type == token_type
 
-    def consume(self, token_type:TokenType):
+    def consume(self, token_type: TokenType):
         current_token = self.current
 
         if current_token.type != token_type:
@@ -669,19 +625,15 @@ class Parser:
                 line=current_token.line,
                 column=current_token.column,
                 expected=token_type.name,
-                got=current_token.type.name
+                got=current_token.type.name,
             )
 
         self.advance()
         return current_token
 
     def get_location(self, token: Token) -> SourceLocation:
-        return SourceLocation(
-            line=token.line,
-            column=token.column
-        )
+        return SourceLocation(line=token.line, column=token.column)
 
     def skip_newlines(self):
         while self.check(TokenType.NEWLINE):
             self.advance()
-
