@@ -1,0 +1,9 @@
+function sum_list(numbers) {
+    let total = 0
+    for (let i = 0; i < len(numbers); i += 1) {
+        total += numbers[i]
+    }
+    return total
+}
+
+print(sum_list([1, 2, 3, 4])) @ Expect -> 10

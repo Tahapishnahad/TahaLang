@@ -1,0 +1,11 @@
+function power(base, exp) {
+    let result = 1
+
+    repeat (exp) {
+        result *= base
+    }
+    
+    return result
+}
+
+print(power(2, 3)) @ Expect -> 8

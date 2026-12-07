@@ -1,0 +1,15 @@
+function is_prime(n) {
+    if (n < 2) {
+        return False
+    }
+
+    for (let i = 2; i * i <= n; i += 1) {
+        if (n % i == 0) {
+            return False
+        }
+    }
+
+    return True
+}
+
+print(is_prime(13)) @ Expect -> True
