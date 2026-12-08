@@ -77,3 +77,24 @@ def block_print(value, location):
 
     font = pyfiglet.figlet_format(value, font="block")
     print(font)
+
+
+def builtin_int(value, location):
+    if type(value) not in (int, float, str, bool):
+        raise TahaRuntimeError.invalid_type_for_converting_into_int(
+            line=location.line,
+            column=location.column,
+            invalid_type_name=type(value).__name__
+        )
+
+    if type(value) == str:
+        try:
+            int(value)
+        except ValueError:
+            raise TahaRuntimeError.can_not_convert_string_value_into_int(
+                line=location.line,
+                column=location.column,
+                value=value
+            )
+
+    return int(value)

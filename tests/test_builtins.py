@@ -1,15 +1,18 @@
 # test_builtins.py
 
-import taha_builtins
 import pytest
-from ast_nodes import SourceLocation
 
+from taha_builtins import (
+    BuiltinRegistry,
+    builtin_int
+)
+from ast_nodes import SourceLocation
 from errors import TahaRuntimeError
 
 LOC = SourceLocation(1, 1)
 
 def test_register():
-    builtins = taha_builtins.BuiltinRegistry()
+    builtins = BuiltinRegistry()
     builtins.register(name="print", function=print, args_count=1)
 
     assert "print" in builtins.functions
@@ -26,7 +29,7 @@ def test_register():
     assert (filter, 2) in builtins.functions.values()
 
 def test_exists():
-    builtins = taha_builtins.BuiltinRegistry()
+    builtins = BuiltinRegistry()
     builtins.register("print", print, 1)
     builtins.register("any", any, 1)
 
@@ -35,7 +38,7 @@ def test_exists():
     assert not builtins.exists("filter")
 
 def test_get():
-    builtins = taha_builtins.BuiltinRegistry()
+    builtins = BuiltinRegistry()
     builtins.register("print", print, 1)
     builtins.register("any", any, 1)
     builtins.register("filter", filter, 2)
@@ -50,3 +53,86 @@ def test_get():
 
     with pytest.raises(TahaRuntimeError):
         builtins.get("unknown", LOC)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1, 1),
+        (0, 0),
+        (20, 20),
+        (-20, -20),
+    ]
+)
+def test_builtin_int_with_int_value(value, expected):
+    assert builtin_int(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1.9, 1),
+        (0.2, 0),
+        (20.233, 20),
+        (-20.23, -20),
+    ]
+)
+def test_builtin_int_with_float_value(value, expected):
+    assert builtin_int(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("1", 1),
+        ("0", 0),
+        ("20", 20),
+        ("-20", -20)
+    ]
+)
+def test_builtin_int_with_string_value(value, expected):
+    assert builtin_int(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (True, 1),
+        (False, 0)
+    ]
+)
+def test_builtin_int_with_boolean_value(value, expected):
+    assert builtin_int(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "error_msg"),
+    [
+        (
+            [1, 2, 3], 
+            "TahaRuntimeError at line 1, column 1: Can not convert list into int. allowed: int, float, bool, str"
+        ),
+
+        (
+            {1: "1", 2: "2"},
+            "TahaRuntimeError at line 1, column 1: Can not convert dict into int. allowed: int, float, bool, str"
+        ),
+
+        (
+            (1, 2),
+            "TahaRuntimeError at line 1, column 1: Can not convert tuple into int. allowed: int, float, bool, str"
+        ),
+
+        (
+            "1.0",
+            "TahaRuntimeError at line 1, column 1: Can not convert '1.0' string value because of invalid data"
+        ),
+
+        (
+            "H",
+            "TahaRuntimeError at line 1, column 1: Can not convert 'H' string value because of invalid data"
+        ),
+        
+    ]
+)
+def test_builtin_int_with_boolean_value(value, error_msg):
+    with pytest.raises(TahaRuntimeError) as exc:
+        builtin_int(value=value, location=LOC)
+
+    assert str(exc.value) == error_msg

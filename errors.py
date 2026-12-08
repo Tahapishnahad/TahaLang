@@ -320,6 +320,23 @@ class TahaRuntimeError(TahaLangError):
             column,
         )
 
+    @classmethod
+    def invalid_type_for_converting_into_int(
+        cls,
+        line,
+        column,
+        invalid_type_name
+    ):
+        return cls(f"Can not convert {invalid_type_name} into int. allowed: int, float, bool, str", line, column)
+
+    @classmethod
+    def can_not_convert_string_value_into_int(
+            cls,
+            line,
+            column,
+            value
+    ):
+        return cls(f"Can not convert {value!r} string value because of invalid data", line, column)
 
 class ReturnSignal(Exception):
     def __init__(self, value):
