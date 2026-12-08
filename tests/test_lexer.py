@@ -626,3 +626,18 @@ def test_function_tokens_lexing():
     got = [(token.type, token.value) for token in tokens[:-1]]
 
     assert got == expected
+
+def test_lexing_type_conversion_tokens():
+    source = 'int string boolean float'
+    lexer = Lexer(source)
+    tokens = lexer.scan_tokens()
+
+    expected = [
+        (TokenType.IDENTIFIER, "int"),
+        (TokenType.IDENTIFIER, "string"),
+        (TokenType.IDENTIFIER, "boolean"),
+        (TokenType.IDENTIFIER, "float"),
+    ]
+
+    got = [(token.type, token.value) for token in tokens[:-1]]
+    assert got == expected
