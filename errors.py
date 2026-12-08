@@ -342,7 +342,17 @@ class TahaRuntimeError(TahaLangError):
             column,
             value
     ):
-        return cls(f"Can not convert {value!r} string value because of invalid data", line, column)
+        return cls(f"Can not convert {value!r} string into int value because of invalid data", line, column)
+
+    @classmethod
+    def can_not_convert_string_value_into_float(
+            cls,
+            line,
+            column,
+            value
+    ):
+        return cls(f"Can not convert {value!r} string into float value because of invalid data", line, column)
+
 
 class ReturnSignal(Exception):
     def __init__(self, value):

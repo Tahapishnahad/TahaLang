@@ -5,7 +5,8 @@ import pytest
 from taha_builtins import (
     BuiltinRegistry,
     builtin_int,
-    builtin_string
+    builtin_string,
+    builtin_float
 )
 from ast_nodes import SourceLocation
 from errors import TahaRuntimeError
@@ -122,17 +123,17 @@ def test_builtin_int_with_boolean_value(value, expected):
 
         (
             "1.0",
-            "TahaRuntimeError at line 1, column 1: Can not convert '1.0' string value because of invalid data"
+            "TahaRuntimeError at line 1, column 1: Can not convert '1.0' string into int value because of invalid data"
         ),
 
         (
             "H",
-            "TahaRuntimeError at line 1, column 1: Can not convert 'H' string value because of invalid data"
+            "TahaRuntimeError at line 1, column 1: Can not convert 'H' string into int value because of invalid data"
         ),
         
     ]
 )
-def test_builtin_int_with_boolean_value(value, error_msg):
+def test_builtin_int_errors(value, error_msg):
     with pytest.raises(TahaRuntimeError) as exc:
         builtin_int(value=value, location=LOC)
 
@@ -204,8 +205,75 @@ def test_builtin_string_with_boolean_value(value, expected):
         
     ]
 )
-def test_builtin_string_with_boolean_value(value, error_msg):
+def test_builtin_string_errors(value, error_msg):
     with pytest.raises(TahaRuntimeError) as exc:
         builtin_string(value=value, location=LOC)
+
+    assert str(exc.value) == error_msg
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1, 1.0),
+        (0, 0.0),
+        (20, 20.0),
+        (-20, -20.0),
+    ]
+)
+def test_builtin_float_with_int_value(value, expected):
+    assert builtin_float(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1.9, 1.9),
+        (0.2, 0.2),
+        (20.233, 20.233),
+        (-20.23, -20.23),
+    ]
+)
+def test_builtin_float_with_float_value(value, expected):
+    assert builtin_float(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("1.0", 1.0),
+        ("0.0", 0.0),
+        ("20.0", 20.0),
+        ("-20.0", -20.0)
+    ]
+)
+def test_builtin_float_with_string_value(value, expected):
+    assert builtin_float(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "error_msg"),
+    [
+        (
+            [1, 2, 3], 
+            "TahaRuntimeError at line 1, column 1: Can not convert list into float. allowed: int, float, str"
+        ),
+
+        (
+            {1: "1", 2: "2"},
+            "TahaRuntimeError at line 1, column 1: Can not convert dict into float. allowed: int, float, str"
+        ),
+
+        (
+            (1, 2),
+            "TahaRuntimeError at line 1, column 1: Can not convert tuple into float. allowed: int, float, str"
+        ),
+
+        (
+            "H",
+            "TahaRuntimeError at line 1, column 1: Can not convert 'H' string into float value because of invalid data"
+        ),
+        
+    ]
+)
+def test_builtin_float_errors(value, error_msg):
+    with pytest.raises(TahaRuntimeError) as exc:
+        builtin_float(value=value, location=LOC)
 
     assert str(exc.value) == error_msg
