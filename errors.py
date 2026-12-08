@@ -321,13 +321,19 @@ class TahaRuntimeError(TahaLangError):
         )
 
     @classmethod
-    def invalid_type_for_converting_into_int(
+    def invalid_type_for_conversion(
         cls,
         line,
         column,
-        invalid_type_name
+        invalid_type_name,
+        target_type,
+        allowed: str # type, type2, type3 ...
     ):
-        return cls(f"Can not convert {invalid_type_name} into int. allowed: int, float, bool, str", line, column)
+        return cls(
+            f'Can not convert {invalid_type_name} into {target_type}. allowed: {allowed}',
+            line, 
+            column
+        )
 
     @classmethod
     def can_not_convert_string_value_into_int(

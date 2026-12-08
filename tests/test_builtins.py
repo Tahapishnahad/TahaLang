@@ -4,7 +4,8 @@ import pytest
 
 from taha_builtins import (
     BuiltinRegistry,
-    builtin_int
+    builtin_int,
+    builtin_string
 )
 from ast_nodes import SourceLocation
 from errors import TahaRuntimeError
@@ -134,5 +135,77 @@ def test_builtin_int_with_boolean_value(value, expected):
 def test_builtin_int_with_boolean_value(value, error_msg):
     with pytest.raises(TahaRuntimeError) as exc:
         builtin_int(value=value, location=LOC)
+
+    assert str(exc.value) == error_msg
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1, "1"),
+        (0, "0"),
+        (20, "20"),
+        (-20, "-20"),
+    ]
+)
+def test_builtin_string_with_int_value(value, expected):
+    assert builtin_string(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1.9, "1.9"),
+        (0.2, "0.2"),
+        (20.233, "20.233"),
+        (-20.23, "-20.23"),
+    ]
+)
+def test_builtin_string_with_float_value(value, expected):
+    assert builtin_string(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("1", "1"),
+        ("0", "0"),
+        ("20", "20"),
+        ("-20", "-20")
+    ]
+)
+def test_builtin_string_with_string_value(value, expected):
+    assert builtin_string(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (True, "True"),
+        (False, "False")
+    ]
+)
+def test_builtin_string_with_boolean_value(value, expected):
+    assert builtin_string(value=value, location=LOC) == expected
+
+@pytest.mark.parametrize(
+    ("value", "error_msg"),
+    [
+        (
+            [1, 2, 3], 
+            "TahaRuntimeError at line 1, column 1: Can not convert list into str. allowed: int, float, bool, str"
+        ),
+
+        (
+            {1: "1", 2: "2"},
+            "TahaRuntimeError at line 1, column 1: Can not convert dict into str. allowed: int, float, bool, str"
+        ),
+
+        (
+            (1, 2),
+            "TahaRuntimeError at line 1, column 1: Can not convert tuple into str. allowed: int, float, bool, str"
+        )
+        
+    ]
+)
+def test_builtin_string_with_boolean_value(value, error_msg):
+    with pytest.raises(TahaRuntimeError) as exc:
+        builtin_string(value=value, location=LOC)
 
     assert str(exc.value) == error_msg

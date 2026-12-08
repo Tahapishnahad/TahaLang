@@ -81,10 +81,12 @@ def block_print(value, location):
 
 def builtin_int(value, location):
     if type(value) not in (int, float, str, bool):
-        raise TahaRuntimeError.invalid_type_for_converting_into_int(
+        raise TahaRuntimeError.invalid_type_for_conversion(
             line=location.line,
             column=location.column,
-            invalid_type_name=type(value).__name__
+            invalid_type_name=type(value).__name__,
+            target_type=int.__name__,
+            allowed="int, float, bool, str"
         )
 
     if type(value) == str:
@@ -98,3 +100,15 @@ def builtin_int(value, location):
             )
 
     return int(value)
+
+def builtin_string(value, location):
+    if type(value) not in (int, float, str, bool):
+        raise TahaRuntimeError.invalid_type_for_conversion(
+            line=location.line,
+            column=location.column,
+            invalid_type_name=type(value).__name__,
+            target_type=str.__name__,
+            allowed="int, float, bool, str"
+        )
+
+    return str(value)
