@@ -204,9 +204,7 @@ class Lexer:
             if self.peek() == ".":
 
                 if self.peek_next() is None:
-                    raise LexicalError.unexpected_number(
-                        self.line, self.column
-                    )
+                    raise LexicalError.unexpected_number(self.line, self.column)
 
                 if (
                     self.is_digit(self.peek_next())
@@ -215,9 +213,7 @@ class Lexer:
                     self.advance()
 
                 else:
-                    raise LexicalError.unexpected_number(
-                        self.line, self.column
-                    )
+                    raise LexicalError.unexpected_number(self.line, self.column)
 
             elif self.is_digit():
                 self.advance()
@@ -252,9 +248,7 @@ class Lexer:
                     )
 
             elif self.peek() == "\n":
-                raise LexicalError.newline_in_string(
-                    line=self.line, column=self.column
-                )
+                raise LexicalError.newline_in_string(line=self.line, column=self.column)
 
             else:
                 string += self.peek()

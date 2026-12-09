@@ -11,9 +11,7 @@ class Environment:
         self.variables = {}
         self.parent = parent
 
-    def define(
-        self, name: str, value: object, source_location: SourceLocation
-    ):
+    def define(self, name: str, value: object, source_location: SourceLocation):
         if name in self.variables:
             raise TahaRuntimeError.variable_already_defined(
                 name=name,
@@ -105,9 +103,7 @@ class Interpreter:
                         )
 
                 case TokenType.MINUS:
-                    if self.is_number(left_value) and self.is_number(
-                        right_value
-                    ):
+                    if self.is_number(left_value) and self.is_number(right_value):
                         return left_value - right_value
                     else:
                         raise TahaRuntimeError.type_error(
@@ -117,9 +113,7 @@ class Interpreter:
                         )
 
                 case TokenType.STAR:
-                    if self.is_number(left_value) and self.is_number(
-                        right_value
-                    ):
+                    if self.is_number(left_value) and self.is_number(right_value):
                         return left_value * right_value
                     else:
                         raise TahaRuntimeError.type_error(
@@ -129,9 +123,7 @@ class Interpreter:
                         )
 
                 case TokenType.SLASH:
-                    if self.is_number(left_value) and self.is_number(
-                        right_value
-                    ):
+                    if self.is_number(left_value) and self.is_number(right_value):
                         if right_value == 0:
                             raise TahaRuntimeError.division_by_zero(
                                 line=expr.right.location.line,
@@ -147,9 +139,7 @@ class Interpreter:
                         )
 
                 case TokenType.PERCENT:
-                    if self.is_number(left_value) and self.is_number(
-                        right_value
-                    ):
+                    if self.is_number(left_value) and self.is_number(right_value):
                         if right_value == 0:
                             raise TahaRuntimeError.division_by_zero(
                                 line=expr.right.location.line,
@@ -314,9 +304,7 @@ class Interpreter:
             self.execute_assignment_statement(statement=statement, env=env)
 
         elif isinstance(statement, CompoundAssignmentStatement):
-            self.execute_compound_assignment_statement(
-                statement=statement, env=env
-            )
+            self.execute_compound_assignment_statement(statement=statement, env=env)
 
         elif isinstance(statement, WhileStatement):
             self.execute_while_statement(statement=statement, env=env)
@@ -343,9 +331,7 @@ class Interpreter:
 
         self.user_defined_functions.register(statement)
 
-    def execute_call_statement(
-        self, statement: CallStatement, env: Environment
-    ):
+    def execute_call_statement(self, statement: CallStatement, env: Environment):
         self.execute_call_expression(expr=statement.call, env=env)
 
     def execute_let_statement(self, statement: LetStatement, env: Environment):
@@ -355,9 +341,7 @@ class Interpreter:
             source_location=statement.location,
         )
 
-    def execute_block_statement(
-        self, statement: BlockStatement, env: Environment
-    ):
+    def execute_block_statement(self, statement: BlockStatement, env: Environment):
         child_env = Environment(parent=env)
         inner_statements = statement.statements
 
@@ -365,9 +349,7 @@ class Interpreter:
             self.execute_statement(statement=statement, env=child_env)
 
     def execute_if_statement(self, statement: IfStatement, env: Environment):
-        condition_value = self.execute_expression(
-            expr=statement.condition, env=env
-        )
+        condition_value = self.execute_expression(expr=statement.condition, env=env)
 
         if type(condition_value) is not bool:
             raise TahaRuntimeError.type_error(
@@ -377,14 +359,10 @@ class Interpreter:
             )
 
         if condition_value:
-            self.execute_block_statement(
-                statement=statement.then_branch, env=env
-            )
+            self.execute_block_statement(statement=statement.then_branch, env=env)
         else:
             if statement.else_branch is not None:
-                self.execute_block_statement(
-                    statement=statement.else_branch, env=env
-                )
+                self.execute_block_statement(statement=statement.else_branch, env=env)
 
     def execute_call_expression(self, expr: CallExpression, env: Environment):
 
@@ -470,9 +448,7 @@ class Interpreter:
             return self.builtins.get(name=name, location=location)
 
         elif name in self.user_defined_functions.functions:
-            return self.user_defined_functions.get(
-                name=name, location=location
-            )
+            return self.user_defined_functions.get(name=name, location=location)
 
         raise TahaRuntimeError.trying_to_access_undefined_function(
             line=location.line, column=location.column, function_name=name
@@ -500,9 +476,7 @@ class Interpreter:
                 expected=type(variable).__name__,
             )
 
-        env.assign(
-            name=statement.name, value=value, location=statement.location
-        )
+        env.assign(name=statement.name, value=value, location=statement.location)
 
     def execute_compound_assignment_statement(
         self, statement: CompoundAssignmentStatement, env: Environment
@@ -534,9 +508,7 @@ class Interpreter:
                 expected=type(variable).__name__,
             )
 
-        env.assign(
-            name=statement.name, value=result, location=statement.location
-        )
+        env.assign(name=statement.name, value=result, location=statement.location)
 
     def get_compound_assignment_value(
         self,
@@ -613,9 +585,7 @@ class Interpreter:
                     column=location.column,
                 )
 
-    def execute_while_statement(
-        self, statement: WhileStatement, env: Environment
-    ):
+    def execute_while_statement(self, statement: WhileStatement, env: Environment):
 
         while condition_value := self.execute_expression(
             expr=statement.condition, env=env
@@ -660,16 +630,12 @@ class Interpreter:
             if condition:
 
                 self.execute_block_statement(statement.body, loop_env)
-                self.execute_statement(
-                    statement=statement.update, env=loop_env
-                )
+                self.execute_statement(statement=statement.update, env=loop_env)
 
             else:
                 return
 
-    def execute_repeat_statement(
-        self, statement: RepeatStatement, env: Environment
-    ):
+    def execute_repeat_statement(self, statement: RepeatStatement, env: Environment):
         times_value = self.execute_expression(statement.times, env=env)
 
         if type(times_value) != int:
@@ -689,9 +655,7 @@ class Interpreter:
         for _ in range(times_value):
             self.execute_block_statement(statement=statement.body, env=env)
 
-    def execute_return_statement(
-        self, statement: ReturnStatement, env: Environment
-    ):
+    def execute_return_statement(self, statement: ReturnStatement, env: Environment):
         if statement.value is None:
             raise ReturnSignal(value=None)
 

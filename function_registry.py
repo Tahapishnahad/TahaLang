@@ -1,6 +1,6 @@
-
 from ast_nodes import FunctionDeclaration, SourceLocation
 from errors import TahaRuntimeError
+
 
 class UserFunctionRegistry:
     def __init__(self):
@@ -11,7 +11,7 @@ class UserFunctionRegistry:
             raise TahaRuntimeError.function_name_already_defined(
                 line=function.location.line,
                 column=function.location.column,
-                function_name=function.name
+                function_name=function.name,
             )
 
         self.functions[function.name] = function
@@ -19,9 +19,7 @@ class UserFunctionRegistry:
     def get(self, name: str, location: SourceLocation) -> FunctionDeclaration:
         if name not in self.functions:
             raise TahaRuntimeError.trying_to_access_undefined_function(
-                line=location.line,
-                column=location.column,
-                function_name=name
+                line=location.line, column=location.column, function_name=name
             )
 
         return self.functions[name]

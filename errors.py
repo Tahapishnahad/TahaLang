@@ -43,9 +43,7 @@ class TahaSyntaxError(TahaLangError):
 
     @classmethod
     def unexpected_token_type(cls, line, column, expected, got):
-        return cls(
-            f"Unexpected token type: {got}, expected: {expected}", line, column
-        )
+        return cls(f"Unexpected token type: {got}, expected: {expected}", line, column)
 
     @classmethod
     def expected_primary(cls, line, column, got):
@@ -105,9 +103,7 @@ class TahaSyntaxError(TahaLangError):
 
     @classmethod
     def unexpected_comma_at_end_in_call_expression(cls, line, column):
-        return cls(
-            "Unexpected COMMA (at the end) in callable arguments", line, column
-        )
+        return cls("Unexpected COMMA (at the end) in callable arguments", line, column)
 
     @classmethod
     def expected_comma_or_right_paren_in_call_expression(cls, line, column):
@@ -118,9 +114,7 @@ class TahaSyntaxError(TahaLangError):
         )
 
     @classmethod
-    def expected_comma_or_right_paren_in_function_declaration(
-        cls, line, column
-    ):
+    def expected_comma_or_right_paren_in_function_declaration(cls, line, column):
         return cls(
             "Expected COMMA or RIGHT_PAREN at the end in function declaration",
             line,
@@ -129,9 +123,7 @@ class TahaSyntaxError(TahaLangError):
 
     @classmethod
     def expected_expression_after_comma(cls, line, column, got):
-        return cls(
-            f"Expected Expression after COMMA. got: {got}", line, column
-        )
+        return cls(f"Expected Expression after COMMA. got: {got}", line, column)
 
     @classmethod
     def expected_list_or_identifier_for_postfix(cls, line, column, got):
@@ -164,9 +156,7 @@ class TahaRuntimeError(TahaLangError):
 
     @classmethod
     def undefined_variable_assignment(cls, line, column, name):
-        return cls(
-            f"Undefined variable {name!r} for assigning value.", line, column
-        )
+        return cls(f"Undefined variable {name!r} for assigning value.", line, column)
 
     @classmethod
     def invalid_assignment_value_type(cls, line, column, got, expected):
@@ -253,9 +243,7 @@ class TahaRuntimeError(TahaLangError):
         )
 
     @classmethod
-    def unexpected_type_for_len_function_argument(
-        cls, line, column, argument_type
-    ):
+    def unexpected_type_for_len_function_argument(cls, line, column, argument_type):
         return cls(
             f"'len' function argument must be list or string. got: {argument_type}",
             line,
@@ -288,14 +276,10 @@ class TahaRuntimeError(TahaLangError):
 
     @classmethod
     def unexpected_repeat_times_expression_type(cls, line, column, times_type):
-        return cls(
-            f"Repeat 'times' must be int, got {times_type}.", line, column
-        )
+        return cls(f"Repeat 'times' must be int, got {times_type}.", line, column)
 
     @classmethod
-    def unexpected_repeat_times_expression_range(
-        cls, line, column, times_value
-    ):
+    def unexpected_repeat_times_expression_range(cls, line, column, times_value):
         return cls(
             f"Repeat 'times' must be positive or zero, got {times_value}.",
             line,
@@ -327,31 +311,29 @@ class TahaRuntimeError(TahaLangError):
         column,
         invalid_type_name,
         target_type,
-        allowed: str # type, type2, type3 ...
+        allowed: str,  # type, type2, type3 ...
     ):
         return cls(
-            f'Can not convert {invalid_type_name} into {target_type}. allowed: {allowed}',
-            line, 
-            column
+            f"Can not convert {invalid_type_name} into {target_type}. allowed: {allowed}",
+            line,
+            column,
         )
 
     @classmethod
-    def can_not_convert_string_value_into_int(
-            cls,
+    def can_not_convert_string_value_into_int(cls, line, column, value):
+        return cls(
+            f"Can not convert {value!r} string into int value because of invalid data",
             line,
             column,
-            value
-    ):
-        return cls(f"Can not convert {value!r} string into int value because of invalid data", line, column)
+        )
 
     @classmethod
-    def can_not_convert_string_value_into_float(
-            cls,
+    def can_not_convert_string_value_into_float(cls, line, column, value):
+        return cls(
+            f"Can not convert {value!r} string into float value because of invalid data",
             line,
             column,
-            value
-    ):
-        return cls(f"Can not convert {value!r} string into float value because of invalid data", line, column)
+        )
 
 
 class ReturnSignal(Exception):

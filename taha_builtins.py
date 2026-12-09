@@ -86,7 +86,7 @@ def builtin_int(value, location):
             column=location.column,
             invalid_type_name=type(value).__name__,
             target_type=int.__name__,
-            allowed="int, float, bool, str"
+            allowed="int, float, bool, str",
         )
 
     if type(value) == str:
@@ -94,12 +94,11 @@ def builtin_int(value, location):
             int(value)
         except ValueError:
             raise TahaRuntimeError.can_not_convert_string_value_into_int(
-                line=location.line,
-                column=location.column,
-                value=value
+                line=location.line, column=location.column, value=value
             )
 
     return int(value)
+
 
 def builtin_string(value, location):
     if type(value) not in (int, float, str, bool):
@@ -108,10 +107,11 @@ def builtin_string(value, location):
             column=location.column,
             invalid_type_name=type(value).__name__,
             target_type=str.__name__,
-            allowed="int, float, bool, str"
+            allowed="int, float, bool, str",
         )
 
     return str(value)
+
 
 def builtin_float(value, location):
     if type(value) not in (int, float, str):
@@ -120,7 +120,7 @@ def builtin_float(value, location):
             column=location.column,
             invalid_type_name=type(value).__name__,
             target_type=float.__name__,
-            allowed="int, float, str"
+            allowed="int, float, str",
         )
 
     if type(value) == str:
@@ -128,9 +128,7 @@ def builtin_float(value, location):
             float(value)
         except ValueError:
             raise TahaRuntimeError.can_not_convert_string_value_into_float(
-                line=location.line,
-                column=location.column,
-                value=value
+                line=location.line, column=location.column, value=value
             )
 
     return float(value)
