@@ -2034,3 +2034,54 @@ def test_return_statement_syntax_errors(source, error_msg):
         parse_source(source)
 
     assert str(exc.value) == error_msg
+
+def test_int_conversion():
+    source = 'int("2")'
+    int_function = parse_source(source).statements[0]
+
+    assert isinstance(int_function, CallStatement)   
+    assert isinstance(int_function.call, CallExpression)   
+    assert isinstance(int_function.call.callee, Identifier)
+    assert isinstance(int_function.call.arguments[0], StringLiteral)
+
+    assert int_function.call.location == SourceLocation(1, 1)
+    assert int_function.call.arguments[0].location == SourceLocation(1, 5)
+
+    assert len(int_function.call.arguments) == 1
+
+    assert int_function.call.callee.name == "int"
+    assert int_function.call.arguments[0].value == "2"
+
+def test_string_conversion():
+    source = 'string(2)'
+    string_function = parse_source(source).statements[0]
+
+    assert isinstance(string_function, CallStatement)
+    assert isinstance(string_function.call, CallExpression)
+    assert isinstance(string_function.call.callee, Identifier)
+    assert isinstance(string_function.call.arguments[0], NumberLiteral)
+
+    assert string_function.call.location == SourceLocation(1, 1)
+    assert string_function.call.arguments[0].location == SourceLocation(1, 8)
+
+    assert len(string_function.call.arguments) == 1
+
+    assert string_function.call.callee.name == "string"
+    assert string_function.call.arguments[0].value == 2
+
+def test_float_conversion():
+    source = 'float(2)'
+    string_function = parse_source(source).statements[0]
+
+    assert isinstance(string_function, CallStatement)
+    assert isinstance(string_function.call, CallExpression)
+    assert isinstance(string_function.call.callee, Identifier)
+    assert isinstance(string_function.call.arguments[0], NumberLiteral)
+
+    assert string_function.call.location == SourceLocation(1, 1)
+    assert string_function.call.arguments[0].location == SourceLocation(1, 7)
+
+    assert len(string_function.call.arguments) == 1
+
+    assert string_function.call.callee.name == "float"
+    assert string_function.call.arguments[0].value == 2
