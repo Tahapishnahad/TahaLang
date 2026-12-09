@@ -14,12 +14,18 @@ from taha_builtins import (
     builtin_print,
     builtin_len,
     block_print,
+    builtin_int,
+    builtin_string,
+    builtin_float
 )
 
 BUILTINS = {
     ("print", builtin_print, 1),
     ("len", builtin_len, 1),
     ("block_print", block_print, 1),
+    ("int", builtin_int, 1),
+    ("string", builtin_string, 1),
+    ("float", builtin_float, 1),
 }
 
 
