@@ -1,13 +1,23 @@
 # test_interpreter.py
 
 import pytest
+import pyfiglet
+
 from types import SimpleNamespace
 from interpreter import Interpreter, Environment
 from errors import TahaRuntimeError
 from ast_nodes import *
 from tokens import TokenType
-import taha_builtins
-import pyfiglet
+from taha_builtins import(
+    BuiltinRegistry,
+    builtin_int,
+    builtin_string,
+    builtin_float,
+    builtin_print,
+    builtin_len,
+    block_print
+)
+
 
 # --------- Test Environment -----------
 def test_define():
@@ -450,10 +460,13 @@ def env():
 
 @pytest.fixture
 def builtins():
-    builtins = taha_builtins.BuiltinRegistry()
-    builtins.register("print", taha_builtins.builtin_print, 1)
-    builtins.register("block_print", taha_builtins.block_print, 1)
-    builtins.register("len", taha_builtins.builtin_len, 1)
+    builtins = BuiltinRegistry()
+    builtins.register("print", builtin_print, 1)
+    builtins.register("block_print", block_print, 1)
+    builtins.register("len", builtin_len, 1)
+    builtins.register("int", builtin_int, 1),
+    builtins.register("string", builtin_string, 1),
+    builtins.register("float", builtin_float, 1),
     return builtins
 
 @pytest.fixture
@@ -2770,4 +2783,293 @@ def test_user_function_call_with_invalid_name(capsys, interpreter, env):
     assert str(exc.value) == "TahaRuntimeError at line 1, column 1: 'sum' is not defined yet."
 
     assert capsys.readouterr().out == ""
+    assert capsys.readouterr().err == ""
+
+# Int Conversion tests
+
+def test_int_conversion_with_int_value(capsys, interpreter, env):
+    print_function_value = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                call(
+                    callee=identifier("int"),
+                    arguments=[
+                        number(2)
+                    ]
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_function_value, env)
+
+    assert capsys.readouterr().out == "2\n"
+    assert capsys.readouterr().err == ""
+
+def test_int_conversion_with_string_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("int"),
+                        arguments=[
+                            string("4")
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=number(6)
+
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "10\n"
+    assert capsys.readouterr().err == ""
+
+def test_int_conversion_with_float_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("int"),
+                        arguments=[
+                            number(4.2)
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=number(6)
+
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "10\n"
+    assert capsys.readouterr().err == ""
+
+def test_int_conversion_with_boolean_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                call(
+                    callee=identifier("int"),
+                    arguments=[
+                        boolean(True)
+                    ]
+                )
+            ]
+        )
+    )
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "1\n"
+    assert capsys.readouterr().err == ""
+
+# String Conversion tests
+
+def test_string_conversion_with_int_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("string"),
+                        arguments=[
+                            number(2)
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=string("3")
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "23\n"
+    assert capsys.readouterr().err == ""
+
+def test_string_conversion_with_string_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("string"),
+                        arguments=[
+                            string("4")
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=string("6")
+
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "46\n"
+    assert capsys.readouterr().err == ""
+
+def test_string_conversion_with_float_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("string"),
+                        arguments=[
+                            number(4.2)
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=string("6")
+
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "4.26\n"
+    assert capsys.readouterr().err == ""
+
+def test_string_conversion_with_boolean_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                call(
+                    callee=identifier("string"),
+                    arguments=[
+                        boolean(True)
+                    ]
+                )
+            ]
+        )
+    )
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "True\n"
+    assert capsys.readouterr().err == ""
+
+# Float Conversion tests
+
+def test_float_conversion_with_int_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("float"),
+                        arguments=[
+                            number(2)
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=number(2)
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "4.0\n"
+    assert capsys.readouterr().err == ""
+
+def test_float_conversion_with_string_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("float"),
+                        arguments=[
+                            string("4")
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=number(3.0)
+
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "7.0\n"
+    assert capsys.readouterr().err == ""
+
+def test_float_conversion_with_float_value(capsys, interpreter, env):
+    print_int_function = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                binary(
+                    left=call(
+                        callee=identifier("float"),
+                        arguments=[
+                            number(4.2)
+                        ]
+                    ),
+
+                    operator=TokenType.PLUS,
+
+                    right=number(6.1)
+
+                )
+            ]
+        )
+    )
+
+
+    interpreter.execute_statement(print_int_function, env)
+
+    assert capsys.readouterr().out == "10.3\n"
     assert capsys.readouterr().err == ""
