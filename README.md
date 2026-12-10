@@ -38,6 +38,7 @@ Rather than relying on existing interpreter frameworks, its core components were
 - Repeat Loops
 - Built-ins and Builtin Registry
 - User-defined function registry
+- Type conversion functions (`int` / `string` / `float`)
 - Operator precedence
 - Parenthesized expressions
 - Conditional statements (`if` / `else`)
@@ -435,6 +436,75 @@ Result:
 10
 ```
 
+### Type conversion functions (NEW in 1.1.0)
+
+Type conversion functions in TahaLang and also in other programing languages, must convert types into each other.
+
+Supported functions:
+```text
+int(value)
+string(value)
+float(value)
+```
+
+- `int` -> Coverts string, int, float and boolean into int.
+
+Example:
+```taha
+print(int(2))
+print(int("4"))
+print(int(3.3))
+print(int(True))
+print(int(False))
+```
+
+Result:
+```text
+2
+4
+3
+1
+0
+```
+
+- `string` -> Converts string, int, float and boolean into string.
+
+Example:
+```taha
+print(string(2))
+print(string("4"))
+print(string(3.3))
+print(string(True))
+print(string(False))
+```
+
+Result:
+```text
+2
+4
+3.3
+True
+False
+```
+
+- `float` -> Converts string, int and float into float.
+
+Example:
+```taha
+print(float(2))
+print(float("4"))
+print(float(3.3))
+```
+
+Result:
+```text
+2.0
+4.0
+3.3
+```
+
+Note: You can use the return value of these functions to do something like binary expressions
+
 ### Lists and Indexing (NEW in 1.1.0)
 
 TahaLang supports lists.
@@ -712,7 +782,7 @@ let a = 10 @ Defining a variable
 print(a) @ Printing
 ```
 
-## Function Defining Execution (NEW in 1.1.0)
+## Function Defining and Execution (NEW in 1.1.0)
 
 ### Overview
 
