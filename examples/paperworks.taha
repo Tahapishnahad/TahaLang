@@ -1,0 +1,16 @@
+@ This is a problem in Codewars
+@ https://www.codewars.com/kata/55f9b48403f6b87a7c0000bd
+
+function solution(n, m) {
+    if (n < 0) {
+        return 0
+    }
+
+    if (m < 0) {
+        return 0
+    }
+    
+    @ Here we need or / and. Wait for it!
+
+    return m * n
+}
