@@ -1,0 +1,14 @@
+@ This is a problem in Codewars
+@ https://www.codewars.com/kata/57a77726bb9944d000000b06
+
+function calculate_price(quantity, price) {
+    if (quantity < 3) {
+        return quantity * price
+    }
+
+    let free_mangos = int(quantity / 3) @ int() is rounding here.
+    let for_buy = quantity - free_mangos
+
+    return for_buy * price
+
+}
