@@ -28,7 +28,8 @@ from ast_nodes import (
     RepeatStatement,
     FunctionDeclaration,
     Parameter,
-    ReturnStatement
+    ReturnStatement,
+    UnitLiteral
 )
 from tokens import TokenType
 
@@ -36,6 +37,10 @@ from tokens import TokenType
 def parse_source(source):
     tokens = Lexer(source).scan_tokens()
     return Parser(tokens).parse()
+
+def parse_primary(source):
+    tokens = Lexer(source).scan_tokens()
+    return Parser(tokens).parse_primary()
 
 def get_call_argument(program, statement_index=0, argument_index=0):
     statement = program.statements[statement_index]
@@ -2085,3 +2090,24 @@ def test_float_conversion():
 
     assert string_function.call.callee.name == "float"
     assert string_function.call.arguments[0].value == 2
+
+def test_unit_parsing():
+    source = "unit"
+    literal = parse_primary(source)
+
+    assert isinstance(literal, UnitLiteral)
+
+    assert literal.location == SourceLocation(1, 1)
+
+def test_unit_parsing_in_let_statement():
+    source = "let a = unit"
+    statement = parse_source(source).statements[0]
+
+    assert isinstance(statement, LetStatement)
+    assert isinstance(statement.name, str)
+    assert isinstance(statement.value, UnitLiteral)
+
+    assert statement.location == SourceLocation(1, 1)
+    assert statement.value.location == SourceLocation(1, 9)
+
+    assert statement.name == "a"

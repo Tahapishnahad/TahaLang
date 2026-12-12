@@ -27,6 +27,7 @@ from ast_nodes import (
     FunctionDeclaration,
     Parameter,
     ReturnStatement,
+    UnitLiteral
 )
 
 UNARY_OPERATORS = {TokenType.MINUS, TokenType.BANG}
@@ -402,6 +403,9 @@ class Parser:
             case TokenType.FALSE:
                 return self._parse_literal(token, False, BooleanLiteral)
 
+            case TokenType.UNIT:
+                return self._parse_unit(self.current)
+                
             case TokenType.LEFT_SQBRACKET:
                 return self.parse_list_expression()
 
@@ -419,6 +423,11 @@ class Parser:
                 raise TahaSyntaxError.invalid_expression(
                     location.line, location.column
                 )
+
+    def _parse_unit(self, token):
+        self.advance()
+
+        return UnitLiteral(location=self.get_location(token))
 
     def _parse_literal(self, token, value, literal_class):
         self.advance()
