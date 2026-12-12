@@ -273,10 +273,10 @@ def test_scan_identifier_keywords():
         ("repeat", TokenType.REPEAT),
         ("function", TokenType.FUNCTION),
         ("return", TokenType.RETURN),
+        ("unit", TokenType.UNIT)
     ]
 
-
-    source = "let if else True False while for repeat function return"
+    source = "let if else True False while for repeat function return unit"
     lexer = Lexer(source)
     tokens = lexer.scan_tokens()
 
@@ -637,6 +637,21 @@ def test_lexing_type_conversion_tokens():
         (TokenType.IDENTIFIER, "string"),
         (TokenType.IDENTIFIER, "boolean"),
         (TokenType.IDENTIFIER, "float"),
+    ]
+
+    got = [(token.type, token.value) for token in tokens[:-1]]
+    assert got == expected
+
+def test_lexint_unit_token():
+    source = "let u = unit"
+    lexer = Lexer(source)
+    tokens = lexer.scan_tokens()
+
+    expected = [
+        (TokenType.LET, "let"),
+        (TokenType.IDENTIFIER, "u"),
+        (TokenType.EQUAL, "="),
+        (TokenType.UNIT, "unit"),
     ]
 
     got = [(token.type, token.value) for token in tokens[:-1]]

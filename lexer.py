@@ -11,7 +11,7 @@ SINGLE_CHAR_TOKENS = {
     "[": TokenType.LEFT_SQBRACKET,
     "]": TokenType.RIGHT_SQBRACKET,
     ",": TokenType.COMMA,
-    ";": TokenType.SEMICOLON,
+    ";": TokenType.SEMICOLON
 }
 
 COMPOUND_OPERATOR_STARTS = {"=", "<", ">", "!", "+", "-", "*", "/", "%"}
@@ -27,6 +27,7 @@ KEYWORDS = {
     "repeat": TokenType.REPEAT,
     "function": TokenType.FUNCTION,
     "return": TokenType.RETURN,
+    "unit": TokenType.UNIT
 }
 
 ESCAPE_ALLOWED = {"n", "t", "\\", '"'}
