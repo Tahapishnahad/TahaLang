@@ -1,0 +1,23 @@
+@ This is a problem in Codewars
+@ https://www.codewars.com/kata/5c8bfa44b9d1192e1ebd3d15
+
+function warn_the_sheep(queue) {
+    if (queue[len(queue) - 1] == "wolf") {
+        return "Pls go away and stop eating my sheep"
+    }
+
+    for (let i = 0; True; i += 1) {
+        if (queue[i] == "wolf") {
+            return "Oi! Sheep number " + string(len(queue)-1 - i) + "! You are about to be eaten by a wolf!"
+        }
+    }
+}
+
+
+@def warn_the_sheep(queue):
+@    if queue[-1] == "wolf":
+@        return "Pls go away and stop eating my sheep"
+@    
+@    for index, item in enumerate(queue[::-1]):
+@        if item == "wolf":
+@            return f"Oi! Sheep number {index}! You are about to be eaten by a wolf!"
