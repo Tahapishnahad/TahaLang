@@ -182,6 +182,17 @@ class Identifier(Expression):
     location: SourceLocation
 
 @dataclass
+class UnitLiteral(Expression):
+    """
+    Represents an unit expression.
+
+    Attributes:
+        location: The source location of the unit expression.
+    """
+
+    location: SourceLocation
+
+@dataclass
 class IndexExpression(Expression):
     """
     Represents an index expression used to access an element of an object.

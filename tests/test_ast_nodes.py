@@ -24,7 +24,8 @@ from ast_nodes import (
     RepeatStatement,
     Parameter,
     FunctionDeclaration,
-    ReturnStatement
+    ReturnStatement,
+    UnitLiteral
 )
 
 LOC = SourceLocation(1, 1)
@@ -825,3 +826,10 @@ def test_return_statement_with_none_value():
 
     assert return_statement.value is None
     assert return_statement.location == LOC
+
+def test_unit_literal():
+    literal = UnitLiteral(LOC)
+
+    assert isinstance(literal, UnitLiteral)
+
+    assert literal.location == LOC
