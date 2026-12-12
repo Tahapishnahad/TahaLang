@@ -17,6 +17,7 @@ class TokenType(Enum):
     REPEAT = "REPEAT"
     FUNCTION = "FUNCTION"
     RETURN = "RETURN"
+    UNIT = "UNIT"
 
     IDENTIFIER = "IDENTIFIER"
     INTEGER = "INTEGER"
