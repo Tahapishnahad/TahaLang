@@ -110,8 +110,11 @@ TahaLang/
 ├── examples/
 │   ├── factorial.taha
 │   ├── is_prime.taha
+│   ├── mango.taha
+│   ├── paperworks.taha
 │   ├── power.taha
-│   └── sum_list.taha
+│   ├── sum_list.taha
+│   └── wolf.taha
 │
 ├── tests/
 │   ├── __init__.py
