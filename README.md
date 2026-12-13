@@ -43,6 +43,7 @@ Rather than relying on existing interpreter frameworks, its core components were
 - Parenthesized expressions
 - Conditional statements (`if` / `else`)
 - Block statements
+- Unit type
 - Single-Line Comments
 - Lexical scoping
 - Runtime type checking
@@ -1058,6 +1059,31 @@ pytest tests/test_main.py -v
 
 The test suite covers the language components and CLI behavior, including successful execution and error handling.
 
+## Version 1.1.0
+
+**TahaLang 1.1.0** a very large step to a better language.
+
+The initial release includes:
+
+- All `1.0.0` version features.
+- Assignment operators.
+- Type conversion functions.
+- Lists and Indexing
+- Builtins
+- While loop
+- For loop
+- Unit value
+- Repeat loop
+- Single line comments
+- User-defined functions.
+- Function execution
+- Error diagnostics
+- 609 passing tests
+- Examples directory
+
+The use of AI in this version was very limited.
+Now you can write real scripts with TahaLang!
+
 ## Version 1.0.0
 
 **TahaLang 1.0.0** represents the first stable milestone of the project.
@@ -1079,11 +1105,10 @@ The initial release includes:
 
 Potential directions for future versions include:
 
-- Additional language constructs
-- Improved diagnostics and error messages
-- Expanded standard functionality
-- More comprehensive language tests
-- Further interpreter optimizations
+- Add string methods (strip(), upper(), ...)
+- Add list methods (append(), count(), ...)
+- Add or / and operators.
+- Make arguments architecture better with OOP.
 
 ## Author
 
@@ -1095,7 +1120,7 @@ GitHub: [@Tahapishnahad](https://github.com/Tahapishnahad)
 
 This project was designed and implemented by **Taha Pishnahad**.
 
-AI assistance was used during development for technical discussions, code reviews and debugging guidance.
+AI assistance was used during development for technical discussions, code reviews and debugging guidance. (No Code)
 
 The project architecture, implementation decisions, and final development work were directed and carried out by the author.
 
