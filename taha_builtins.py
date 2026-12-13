@@ -2,7 +2,7 @@
 
 from errors import TahaRuntimeError
 import pyfiglet
-
+from unit_value import UNIT
 
 class BuiltinRegistry:
     def __init__(self):
@@ -65,6 +65,7 @@ def builtin_len(value, location):
 
 def builtin_print(value, location):
     print(value)
+    return UNIT
 
 
 def block_print(value, location):
@@ -77,6 +78,7 @@ def block_print(value, location):
 
     font = pyfiglet.figlet_format(value, font="block")
     print(font)
+    return UNIT
 
 
 def builtin_int(value, location):

@@ -454,6 +454,12 @@ def return_statement(value):
         location=make_location()
     )
 
+def unit():
+    return make_node(
+        UnitLiteral,
+        location=make_location()
+    )
+
 @pytest.fixture
 def env():
     return Environment()
@@ -2620,7 +2626,7 @@ def test_user_function_call_without_arguments(capsys, interpreter, env):
 
     interpreter.execute_program(program, env)
 
-    assert capsys.readouterr().out == "Hello\nHello\nNone\n"
+    assert capsys.readouterr().out == "Hello\nHello\nunit\n"
     assert capsys.readouterr().err == ""
     
 
@@ -3073,3 +3079,115 @@ def test_float_conversion_with_float_value(capsys, interpreter, env):
 
     assert capsys.readouterr().out == "10.3\n"
     assert capsys.readouterr().err == ""
+
+def test_unit_value_printing(capsys, interpreter, env):
+    print_unit = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                unit()
+            ]
+        )
+    )
+
+    interpreter.execute_statement(print_unit, env)
+
+    assert capsys.readouterr().out == "unit\n"
+
+def test_defining_unit_in_variable(capsys, interpreter, env):
+    let_stmnt = LetStatement(
+        name="nothing",
+        value=unit(),
+        location=LOC
+    )
+
+    print_nothing = CallStatement(
+        call=call(
+            callee=identifier("print"),
+            arguments=[
+                identifier("nothing")
+            ]
+        )
+    )
+
+    program = Program(
+        statements=[
+            let_stmnt,
+            print_nothing
+        ]
+    )
+
+    interpreter.execute_program(program, env)
+
+    assert capsys.readouterr().out == "unit\n"
+
+def test_side_effect_only_builtin_returns_unit_instead_of_None(capsys, interpreter, env):
+    print = print_statement(
+        expression=string("VALUE")
+    )
+
+    print_the_print = print_statement(
+        expression=print.call
+    )
+
+    interpreter.execute_statement(print_the_print, env)
+
+    assert capsys.readouterr().out == "VALUE\nunit\n" # prints 'print' AST value first.
+
+def test_default_returning_in_user_defined_is_unit_and_not_None(capsys, interpreter, env):
+    function_declaration_AST = function_declaration(
+        name="no_return_function",
+        parameters=[],
+        body=block_statement(
+            statements=[]
+        )
+    )
+
+    print_no_return_function_returned_value = print_statement(
+        call(
+            callee=identifier("no_return_function"),
+            arguments=[]
+        )
+    )
+
+    program = Program(
+        statements=[
+            function_declaration_AST,
+            print_no_return_function_returned_value
+        ]
+    )
+
+    interpreter.execute_program(program, env)
+
+    assert capsys.readouterr().out == "unit\n"
+
+def test_can_return_unit_directly(capsys, interpreter, env):
+    function_declaration_AST = function_declaration(
+        name="unit_return_function",
+        parameters=[],
+        body=block_statement(
+            statements=[
+                return_statement(
+                    value=unit()
+                )
+            ]
+        )
+    )
+
+    print_unit_return_function_returned_value = print_statement(
+        call(
+            callee=identifier("unit_return_function"),
+            arguments=[]
+        )
+    )
+
+    program = Program(
+        statements=[
+            function_declaration_AST,
+            print_unit_return_function_returned_value
+        ]
+    )
+
+    interpreter.execute_program(program, env)
+
+    assert capsys.readouterr().out == "unit\n"

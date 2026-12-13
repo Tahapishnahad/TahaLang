@@ -4,6 +4,7 @@ from errors import TahaRuntimeError, ReturnSignal
 from ast_nodes import *
 from taha_builtins import BuiltinRegistry
 from function_registry import UserFunctionRegistry
+from unit_value import UNIT
 
 
 class Environment:
@@ -86,6 +87,9 @@ class Interpreter:
 
         elif isinstance(expr, Identifier):
             return env.get(expr.name, expr.location)
+
+        elif isinstance(expr, UnitLiteral):
+            return UNIT
 
         elif isinstance(expr, BinaryExpression):
             left_value = self.execute_expression(expr.left, env=env)
@@ -409,7 +413,7 @@ class Interpreter:
 
             return self.execute_builtin_function(func=function[0], args=args)
 
-        return None
+        return UNIT
 
     def execute_builtin_function(self, func, args):
         return func(*args[0])
@@ -657,7 +661,7 @@ class Interpreter:
 
     def execute_return_statement(self, statement: ReturnStatement, env: Environment):
         if statement.value is None:
-            raise ReturnSignal(value=None)
+            raise ReturnSignal(value=UNIT)
 
         value = self.execute_expression(expr=statement.value, env=env)
 

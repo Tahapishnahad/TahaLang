@@ -674,6 +674,28 @@ for (let i = 1; i <= 10; i += 1) {
 10
 ```
 
+### Unit value (NEW in 1.1.0)
+
+This value is something equal to `None` in python. It will be returned as default value of return statements.
+Also when there is a side-effect only function or builtin, `unit` will be returned.
+
+#### Example
+```taha
+function no_return() {
+
+}
+
+print(no_return())
+```
+
+**Output:**
+```text
+unit
+```
+
+Note: You can define `unit` as let statement value.
+Note: If return statement doesn't have any expression for return, `unit` will be returned
+
 ## Repeat Loop (NEW in 1.1.0)
 
 The `repeat` loop executes a block of statements a specified number of times.
@@ -859,9 +881,9 @@ A return statement:
 - Immediately exits the current function.
 - Returns the evaluated value to the caller.
 
-A return statement without an expression returns `None`.
+A return statement without an expression returns `unit`.
 
-If execution reaches the end of a function without encountering a return statement, the function also returns `None`.
+If execution reaches the end of a function without encountering a return statement, the function returns `unit`.
 
 The interpreter uses an internal return signal to propagate return statements through nested statement execution until the function execution boundary handles the signal.
 
