@@ -11,7 +11,8 @@ SINGLE_CHAR_TOKENS = {
     "[": TokenType.LEFT_SQBRACKET,
     "]": TokenType.RIGHT_SQBRACKET,
     ",": TokenType.COMMA,
-    ";": TokenType.SEMICOLON
+    ";": TokenType.SEMICOLON,
+    ":": TokenType.COLON
 }
 
 COMPOUND_OPERATOR_STARTS = {"=", "<", ">", "!", "+", "-", "*", "/", "%"}

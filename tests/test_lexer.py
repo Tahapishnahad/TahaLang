@@ -187,7 +187,7 @@ def test_scan_operators():
 
 
 def test_all_single_character_operators():
-    source = "+ - * / % ( ) { } [ ] = < > ! , ;"
+    source = "+ - * / % ( ) { } [ ] = < > ! , ; :"
     lexer = Lexer(source)
     tokens = lexer.scan_tokens()
 
@@ -208,7 +208,8 @@ def test_all_single_character_operators():
         (TokenType.GREATER, ">"),
         (TokenType.BANG, "!"),
         (TokenType.COMMA, ","),
-        (TokenType.SEMICOLON, ";")
+        (TokenType.SEMICOLON, ";"),
+        (TokenType.COLON, ":")
     ]
 
     actual = [(token.type, token.value) for token in tokens[:-1]]
@@ -652,6 +653,23 @@ def test_lexint_unit_token():
         (TokenType.IDENTIFIER, "u"),
         (TokenType.EQUAL, "="),
         (TokenType.UNIT, "unit"),
+    ]
+
+    got = [(token.type, token.value) for token in tokens[:-1]]
+    assert got == expected
+
+def test_color_lexing():
+    source = "let u: int = 23"
+    lexer = Lexer(source)
+    tokens = lexer.scan_tokens()
+
+    expected = [
+        (TokenType.LET, "let"),
+        (TokenType.IDENTIFIER, "u"),
+        (TokenType.COLON, ":"),
+        (TokenType.IDENTIFIER, "int"),
+        (TokenType.EQUAL, "="),
+        (TokenType.INTEGER, "23")
     ]
 
     got = [(token.type, token.value) for token in tokens[:-1]]
