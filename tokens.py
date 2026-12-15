@@ -54,6 +54,7 @@ class TokenType(Enum):
 
     COMMA = "COMMA" # ,
     SEMICOLON = "SEMICOLON" # ;
+    COLON = "COLON" # :
 
 @dataclass
 class Token:
