@@ -1,7 +1,8 @@
 # builtins.py
 
-from errors import TahaRuntimeError
 import pyfiglet
+
+from errors import TahaRuntimeError
 from unit_value import UNIT
 
 class BuiltinRegistry:
