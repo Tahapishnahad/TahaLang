@@ -23,6 +23,8 @@ TahaLang was designed as both a practical programming language project and an ex
 
 Rather than relying on existing interpreter frameworks, its core components were implemented independently.
 
+Working on 1.2.0
+
 ## Syntax fast view
 See [factorial](https://wikipedia.org/wiki/Factorial) algorithm with Tahalang:
 ```taha
