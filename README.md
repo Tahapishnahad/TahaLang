@@ -121,6 +121,7 @@ TahaLang/
 ├── taha_builtins.py
 ├── function_registry.py
 ├── diagnostics.py
+├── type_hint.py
 │
 ├── examples/
 │   ├── factorial.taha
