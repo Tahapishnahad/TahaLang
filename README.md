@@ -23,6 +23,18 @@ TahaLang was designed as both a practical programming language project and an ex
 
 Rather than relying on existing interpreter frameworks, its core components were implemented independently.
 
+## Syntax fast view
+See [factorial](https://wikipedia.org/wiki/Factorial) algorithm with Tahalang:
+```taha
+function factorial(n) {
+    if (n <= 1) { 
+        return 1
+    }
+    return n * factorial(n - 1)
+}
+```
+
+
 ## Features
 
 ### Language Features
