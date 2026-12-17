@@ -2,6 +2,7 @@
 
 from tokens import Token, TokenType
 from errors import TahaSyntaxError
+from type_hint import TypeHint
 from ast_nodes import (
     Program,
     Statement,
@@ -52,6 +53,13 @@ COMPOUND_OPERATOR = {
     TokenType.STAR_EQUAL,
     TokenType.SLASH_EQUAL,
     TokenType.PERCENT_EQUAL,
+}
+
+TYPE_HINTS = {
+    "number": TypeHint.NUMBER,
+    "string": TypeHint.STRING,
+    "boolean": TypeHint.BOOLEAN,
+    "list": TypeHint.LIST
 }
 
 
@@ -126,13 +134,35 @@ class Parser:
         self.advance()  # Use 'let'
 
         identifier = self.consume(TokenType.IDENTIFIER)
+        type_hint = None
+
+        if self.current.type == TokenType.COLON:
+            self.advance()
+
+            if self.current.type != TokenType.IDENTIFIER:
+                raise TahaSyntaxError.invalid_type_hint_type(
+                    invalid_type_name=self.current.type.name,
+                    line=self.current.line,
+                    column=self.current.column
+                )
+
+            if self.current.value not in TYPE_HINTS:
+                raise TahaSyntaxError.invalid_type_hint_name(
+                    invalid_name=self.current.value,
+                    line=self.current.line,
+                    column=self.current.column
+                )
+
+            type_hint = TYPE_HINTS[self.current.value]
+
+            self.advance()
 
         self.consume(TokenType.EQUAL)
 
         value = self.parse_expression()
 
         return LetStatement(
-            name=identifier.value, value=value, location=location
+            name=identifier.value, value=value, location=location, type_hint=type_hint
         )
 
     def parse_if_statement(self):

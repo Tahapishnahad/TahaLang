@@ -5,6 +5,7 @@ import pytest
 from lexer import Lexer
 from parser import Parser
 from errors import TahaSyntaxError
+from type_hint import TypeHint
 from ast_nodes import (
     Program,
     SourceLocation,
@@ -2111,3 +2112,40 @@ def test_unit_parsing_in_let_statement():
     assert statement.value.location == SourceLocation(1, 9)
 
     assert statement.name == "a"
+
+@pytest.mark.parametrize(
+    ("source", "type_hint"),
+    [
+        ("let a: number = 20", TypeHint.NUMBER),
+        ('let a: string = "hello"', TypeHint.STRING),
+        ("let a: boolean = True", TypeHint.BOOLEAN),
+        ("let a: list = [1, 2, 3]", TypeHint.LIST)
+    ]
+)
+def test_let_type_hint(source, type_hint):
+    let_statement = parse_source(source).statements[0]
+
+    assert isinstance(let_statement, LetStatement)
+    assert isinstance(let_statement.type_hint, TypeHint)
+
+    assert let_statement.type_hint == type_hint
+
+@pytest.mark.parametrize(
+    ("source", "error_msg"),
+    [
+        (
+            "let a: invalid_type_hint = 20",
+            "TahaSyntaxError at line 1, column 8: Invalid type hint name 'invalid_type_hint', expected: 'number', 'string', 'boolean', 'list'"
+        ),
+
+        (
+            "let a: 29 = 20",
+            "TahaSyntaxError at line 1, column 8: Invalid type hint type 'INTEGER', expected: IDENTIFIER"
+        ),
+    ]
+)
+def test_let_type_hint_error_cases(source, error_msg):
+    with pytest.raises(TahaSyntaxError) as exc:
+        parse_source(source)
+
+    assert str(exc.value) == error_msg

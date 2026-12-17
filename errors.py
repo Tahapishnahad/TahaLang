@@ -138,6 +138,14 @@ class TahaSyntaxError(TahaLangError):
         return cls("Nested functions are not allowed", line, column)
 
     @classmethod
+    def invalid_type_hint_type(cls, invalid_type_name, line, column):
+        return cls(f"Invalid type hint type {invalid_type_name!r}, expected: IDENTIFIER", line, column)
+
+    @classmethod
+    def invalid_type_hint_name(cls, invalid_name, line, column):
+        return cls(f"Invalid type hint name {invalid_name!r}, expected: 'number', 'string', 'boolean', 'list'", line, column)
+
+    @classmethod
     def out_of_function_return_statement(cls, line, column):
         return cls("Return statements must be in function scope", line, column)
 

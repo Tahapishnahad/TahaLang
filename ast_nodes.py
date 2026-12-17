@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from tokens import TokenType
+from type_hint import TypeHint
 
 class Expression:
     """Base class for AST nodes that represent expressions which can be evaluated to produce a value."""
@@ -46,11 +47,13 @@ class LetStatement(Statement):
         name: The name of the variable being declared.
         value: The expression whose result initializes the variable.
         location: The source location of the declaration.
+        type_hint: The type hint of the let statement who is None by default.
     """
 
     name: str
     value: Expression
     location: SourceLocation
+    type_hint: TypeHint | None = None
 
 @dataclass
 class BlockStatement(Statement):
