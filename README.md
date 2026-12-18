@@ -823,6 +823,19 @@ let a = 10 @ Defining a variable
 print(a) @ Printing
 ```
 
+### Type Hints (NEW in 1.2.0)
+You are not supposed to write type hints for every let statement, but if you write, Its value must be dissonant with its type hint.
+
+Example:
+```taha
+let a: number = 20
+```
+
+- `number` -> Value must be int or float.
+- `string` -> Value must be string.
+- `boolean` -> Value must be boolean.
+- `list` -> Value must be a list.
+
 ## Function Defining and Execution
 
 ### Overview
@@ -988,6 +1001,7 @@ Examples include:
 - Function name is already defined.
 - Calling an undefined function.
 - User function name couldn't be a buitlin name.
+- Dissonant Type Hint
 
 ### Error Information
 
