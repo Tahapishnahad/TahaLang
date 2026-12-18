@@ -327,7 +327,7 @@ True
 False
 ```
 
-### Assignment Operators (NEW in 1.1.0)
+### Assignment Operators
 
 Supported assignment operators include:
 
@@ -455,7 +455,7 @@ Result:
 10
 ```
 
-### Type conversion functions (NEW in 1.1.0)
+### Type conversion functions
 
 Type conversion functions in TahaLang and also in other programing languages, must convert types into each other.
 
@@ -524,7 +524,7 @@ Result:
 
 Note: You can use the return value of these functions to do something like binary expressions
 
-### Lists and Indexing (NEW in 1.1.0)
+### Lists and Indexing
 
 TahaLang supports lists.
 
@@ -550,7 +550,7 @@ n
 A list can contain different types.
 TahaLang has zero-based indexes.
 
-### Builtins (NEW in 1.1.0)
+### Builtins
 
 TahaLang has built-in functions:
 
@@ -594,7 +594,7 @@ _|    _|  _|  _|
 
 ```
 
-### While loop (NEW in 1.1.0)
+### While loop
 
 The while loop repeatedly executes a block of statements as long as its condition evaluates to True.
 
@@ -631,7 +631,7 @@ Result:
 4
 ```
 
-### For Loop (NEW in 1.1.0)
+### For Loop
 
 The `for` loop declares a variable and repeatedly executes a block of statements as long as its condition evaluates to `True`.
 
@@ -690,7 +690,7 @@ for (let i = 1; i <= 10; i += 1) {
 10
 ```
 
-### Unit value (NEW in 1.1.0)
+### Unit value
 
 This value is something equal to `None` in python. It will be returned as default value of return statements.
 Also when there is a side-effect only function or builtin, `unit` will be returned.
@@ -712,7 +712,7 @@ unit
 Note: You can define `unit` as let statement value.
 Note: If return statement doesn't have any expression for return, `unit` will be returned
 
-## Repeat Loop (NEW in 1.1.0)
+## Repeat Loop
 
 The `repeat` loop executes a block of statements a specified number of times.
 
@@ -811,7 +811,7 @@ repeat (0) {
 
 The loop body is skipped completely.
 
-### Single Line Comments (NEW in 1.1.0)
+### Single Line Comments
 
 TahaLang supports single-line comments.
 Comments are ignored by the interpreter.
@@ -823,7 +823,7 @@ let a = 10 @ Defining a variable
 print(a) @ Printing
 ```
 
-## Function Defining and Execution (NEW in 1.1.0)
+## Function Defining and Execution
 
 ### Overview
 
