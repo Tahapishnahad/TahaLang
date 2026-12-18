@@ -343,6 +343,22 @@ class TahaRuntimeError(TahaLangError):
             column,
         )
 
+    @classmethod
+    def dissonant_type_hint(
+            cls,
+            line,
+            column,
+            type_hint,
+            actual_type,
+            variable_name
+    ):
+
+        return cls(
+            f"{variable_name!r} type hint is {type_hint!r} but the value's type is {actual_type}",
+            line,
+            column
+        )
+
 
 class ReturnSignal(Exception):
     def __init__(self, value):

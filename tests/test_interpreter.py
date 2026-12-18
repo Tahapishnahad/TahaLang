@@ -3191,3 +3191,33 @@ def test_can_return_unit_directly(capsys, interpreter, env):
     interpreter.execute_program(program, env)
 
     assert capsys.readouterr().out == "unit\n"
+
+@pytest.mark.parametrize(
+    ("statement", "error_msg"),
+    [
+        (
+            LetStatement(name="a", value=string("Invalid Type"), type_hint=TypeHint.NUMBER, location=LOC),
+            "TahaRuntimeError at line 1, column 1: 'a' type hint is 'number' but the value's type is StringLiteral"
+        ),
+
+        (
+            LetStatement(name="a", value=number(20), type_hint=TypeHint.STRING, location=LOC),
+            "TahaRuntimeError at line 1, column 1: 'a' type hint is 'string' but the value's type is NumberLiteral"
+        ),
+
+        (
+            LetStatement(name="a", value=number(30), type_hint=TypeHint.BOOLEAN, location=LOC),
+            "TahaRuntimeError at line 1, column 1: 'a' type hint is 'boolean' but the value's type is NumberLiteral"
+        ),
+
+        (
+            LetStatement(name="a", value=boolean(True), type_hint=TypeHint.LIST, location=LOC),
+            "TahaRuntimeError at line 1, column 1: 'a' type hint is 'list' but the value's type is BooleanLiteral"
+        ),
+    ]
+)
+def test_let_type_hint_raises_error_in_invalid_cases(interpreter, env, statement, error_msg):
+    with pytest.raises(TahaRuntimeError) as exc:
+        interpreter.execute_statement(statement, env)
+
+    assert str(exc.value) == error_msg

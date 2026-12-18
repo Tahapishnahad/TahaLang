@@ -5,7 +5,14 @@ from ast_nodes import *
 from taha_builtins import BuiltinRegistry
 from function_registry import UserFunctionRegistry
 from unit_value import UNIT
+from type_hint import TypeHint
 
+EXPECTED_TYPE_HINTS = {
+    TypeHint.NUMBER: NumberLiteral,
+    TypeHint.STRING: StringLiteral,
+    TypeHint.LIST: ListExpression,
+    TypeHint.BOOLEAN: BooleanLiteral,
+}
 
 class Environment:
     def __init__(self, parent=None):
@@ -339,9 +346,22 @@ class Interpreter:
         self.execute_call_expression(expr=statement.call, env=env)
 
     def execute_let_statement(self, statement: LetStatement, env: Environment):
+
+        value = self.execute_expression(expr=statement.value, env=env)
+
+        if statement.type_hint is not None:
+            if not isinstance(statement.value, EXPECTED_TYPE_HINTS[statement.type_hint]):
+                raise TahaRuntimeError.dissonant_type_hint(
+                    variable_name=statement.name,
+                    type_hint=statement.type_hint.name.lower(),
+                    actual_type=type(statement.value).__name__,
+                    line=statement.location.line,
+                    column=statement.location.column,
+                )
+
         env.define(
             name=statement.name,
-            value=self.execute_expression(expr=statement.value, env=env),
+            value=value,
             source_location=statement.location,
         )
 
