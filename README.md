@@ -870,7 +870,7 @@ When a function call is evaluated, the Interpreter resolves its callee.
 
 The resolution process distinguishes between:
 
-1. Built-in functions registered in `BuiltinRegistry`.
+1. Built-in functions registered in `BuiltinRegistry` builtins datas will be saved as a `Builtin` class.
 2. User-defined functions registered in `UserFunctionRegistry`.
 
 If the function does not exist, the Interpreter raises a `TahaRuntimeError`.
