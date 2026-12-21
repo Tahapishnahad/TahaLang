@@ -1,9 +1,17 @@
 # builtins.py
+from dataclasses import dataclass
 
 import pyfiglet
 
 from errors import TahaRuntimeError
 from unit_value import UNIT
+
+@dataclass
+class Builtin:
+    name: str
+    function: callable
+    args_count: int
+
 
 class BuiltinRegistry:
     def __init__(self):

@@ -1,9 +1,13 @@
 # test_builtins.py
 
+import types
+
 import pytest
 
 from taha_builtins import (
+    Builtin,
     BuiltinRegistry,
+    builtin_print,
     builtin_int,
     builtin_string,
     builtin_float
@@ -11,7 +15,25 @@ from taha_builtins import (
 from ast_nodes import SourceLocation
 from errors import TahaRuntimeError
 
+
 LOC = SourceLocation(1, 1)
+
+def test_builtin():
+    builtin = Builtin(
+        name="print",
+        function=builtin_print,
+        args_count=1
+    )
+
+    assert isinstance(builtin, Builtin)
+    assert isinstance(builtin.name, str)
+    assert isinstance(builtin.function, types.FunctionType)
+    assert isinstance(builtin.args_count, int)
+
+    assert builtin.name == "print"
+    assert builtin.args_count == 1
+    assert builtin.function.__name__ == "builtin_print"
+
 
 def test_register():
     builtins = BuiltinRegistry()
