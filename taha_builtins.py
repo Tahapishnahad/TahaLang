@@ -21,18 +21,17 @@ class BuiltinRegistry:
         Arguments:
             functions: a dict who stores built-in datas.
         """
-        self.functions = {}
+        self.functions : dict[str, Builtin] = {}
 
-    def register(self, name, function, args_count):
+    def register(self, builtin):
         """
-        Registers functions in 'self.functions' with this format -> (name, function, args_count)
+        Registers functions in 'self.functions'.
 
         Arguments:
-            name: function name like; "print", "len".
-            function: function who runs function name.
-            args_count: count of arguments for function arguments.
+            builtin: A builtin class how stores data of the builtin.
         """
-        self.functions[name] = (function, args_count)
+
+        self.functions[builtin.name] = builtin
 
     def get(self, name, location):
         """

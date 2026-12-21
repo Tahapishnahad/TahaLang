@@ -10,6 +10,7 @@ from interpreter import Interpreter, Environment
 from errors import TahaLangError
 from diagnostics import SourceFile, ErrorRenderer
 from taha_builtins import (
+    Builtin,
     BuiltinRegistry,
     builtin_print,
     builtin_len,
@@ -19,14 +20,14 @@ from taha_builtins import (
     builtin_float
 )
 
-BUILTINS = {
-    ("print", builtin_print, 1),
-    ("len", builtin_len, 1),
-    ("block_print", block_print, 1),
-    ("int", builtin_int, 1),
-    ("string", builtin_string, 1),
-    ("float", builtin_float, 1),
-}
+BUILTINS = [
+    Builtin(name="print", function=builtin_print, args_count=1),
+    Builtin(name="len", function=builtin_len, args_count=1),
+    Builtin(name="block_print", function=block_print, args_count=1),
+    Builtin(name="int", function=builtin_int, args_count=1),
+    Builtin(name="string", function=builtin_string, args_count=1),
+    Builtin(name="float", function=builtin_float, args_count=1)
+]
 
 
 def main():
@@ -85,7 +86,8 @@ def run_source(source: str):
 def create_builtin_registry() -> BuiltinRegistry:
     reg = BuiltinRegistry()
     for builtin in BUILTINS:
-        reg.register(builtin[0], builtin[1], builtin[2])
+        reg.register(builtin)
+
 
     return reg
 

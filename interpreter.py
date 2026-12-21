@@ -2,7 +2,7 @@
 
 from errors import TahaRuntimeError, ReturnSignal
 from ast_nodes import *
-from taha_builtins import BuiltinRegistry
+from taha_builtins import BuiltinRegistry, Builtin
 from function_registry import UserFunctionRegistry
 from unit_value import UNIT
 from type_hint import TypeHint
@@ -420,18 +420,18 @@ class Interpreter:
             except ReturnSignal as signal:
                 return signal.value
 
-        elif isinstance(function, tuple):
+        elif isinstance(function, Builtin):
 
-            if len(expr.arguments) != function[1]:
+            if len(expr.arguments) != function.args_count:
                 raise TahaRuntimeError.invalid_function_argument_counts(
                     line=expr.location.line,
                     column=expr.location.column,
                     got_arguments=len(expr.arguments),
-                    expected_arguments=function[1],
+                    expected_arguments=function.args_count,
                     function_name=function_name,
                 )
 
-            return self.execute_builtin_function(func=function[0], args=args)
+            return self.execute_builtin_function(func=function.function, args=args)
 
         return UNIT
 

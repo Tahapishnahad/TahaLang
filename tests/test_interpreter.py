@@ -8,7 +8,9 @@ from interpreter import Interpreter, Environment
 from errors import TahaRuntimeError
 from ast_nodes import *
 from tokens import TokenType
+from main import create_builtin_registry
 from taha_builtins import(
+    Builtin,
     BuiltinRegistry,
     builtin_int,
     builtin_string,
@@ -466,14 +468,7 @@ def env():
 
 @pytest.fixture
 def builtins():
-    builtins = BuiltinRegistry()
-    builtins.register("print", builtin_print, 1)
-    builtins.register("block_print", block_print, 1)
-    builtins.register("len", builtin_len, 1)
-    builtins.register("int", builtin_int, 1),
-    builtins.register("string", builtin_string, 1),
-    builtins.register("float", builtin_float, 1),
-    return builtins
+    return create_builtin_registry()
 
 @pytest.fixture
 def interpreter(env, builtins):
