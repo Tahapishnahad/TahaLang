@@ -255,21 +255,6 @@ class UnaryExpression(Expression):
     operator: TokenType
     location: SourceLocation
 
-
-@dataclass
-class Argument:
-    """
-    Represents a argument of the call expression.
-
-    Attributes:
-        value: The value of the argument.
-        location: The source location of the argument.
-    """
-
-    value: Expression
-    location: SourceLocation
-
-
 @dataclass
 class CallExpression(Expression):
     """
@@ -282,7 +267,7 @@ class CallExpression(Expression):
     """
 
     callee: Identifier
-    arguments: list[Argument]
+    arguments: list[Expression]
     location: SourceLocation
 
 @dataclass

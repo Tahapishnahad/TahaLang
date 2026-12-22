@@ -25,8 +25,7 @@ from ast_nodes import (
     Parameter,
     FunctionDeclaration,
     ReturnStatement,
-    UnitLiteral,
-    Argument
+    UnitLiteral
 )
 
 LOC = SourceLocation(1, 1)
@@ -373,14 +372,10 @@ def test_call_expression():
         location=SourceLocation(1, 1)
     )
 
-    argument = Argument(
-        value=StringLiteral(
+    argument = StringLiteral(
             value="Hello",
             location=SourceLocation(1, 5)
-        ),
-
-        location=LOC
-    )
+        )
 
     expression = CallExpression(
         callee=callee,
@@ -401,15 +396,9 @@ def test_call_expression_with_multiple_arguments():
     )
 
     arguments = [
-        Argument(
-            value=NumberLiteral(value=10, location=SourceLocation(1, 11)),
-            location=LOC
-        ),
-        
-        Argument(
-            value=NumberLiteral(value=20, location=SourceLocation(1, 15)),
-            location=LOC
-        ),
+        NumberLiteral(value=10, location=SourceLocation(1, 11)),
+        NumberLiteral(value=20, location=SourceLocation(1, 15)),
+
     ]
 
     expression = CallExpression(
@@ -419,8 +408,8 @@ def test_call_expression_with_multiple_arguments():
     )
 
     assert len(expression.arguments) == 2
-    assert expression.arguments[0].value.value == 10
-    assert expression.arguments[1].value.value == 20
+    assert expression.arguments[0].value == 10
+    assert expression.arguments[1].value == 20
 
 
 def test_call_expression_without_arguments():
@@ -845,18 +834,3 @@ def test_unit_literal():
     assert isinstance(literal, UnitLiteral)
 
     assert literal.location == LOC
-
-def test_argument():
-    arg = Argument(
-        value=NumberLiteral(2, LOC),
-        location=LOC
-    )
-
-    assert isinstance(arg, Argument)
-    assert isinstance(arg.value, NumberLiteral)
-    assert isinstance(arg.value.value, int)
-
-    assert arg.location == LOC
-    assert arg.value.location == LOC
-
-    assert arg.value.value == 2
