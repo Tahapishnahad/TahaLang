@@ -373,9 +373,13 @@ def test_call_expression():
         location=SourceLocation(1, 1)
     )
 
-    argument = StringLiteral(
-        value="Hello",
-        location=SourceLocation(1, 5)
+    argument = Argument(
+        value=StringLiteral(
+            value="Hello",
+            location=SourceLocation(1, 5)
+        ),
+
+        location=LOC
     )
 
     expression = CallExpression(
@@ -397,8 +401,15 @@ def test_call_expression_with_multiple_arguments():
     )
 
     arguments = [
-        NumberLiteral(value=10, location=SourceLocation(1, 11)),
-        NumberLiteral(value=20, location=SourceLocation(1, 15)),
+        Argument(
+            value=NumberLiteral(value=10, location=SourceLocation(1, 11)),
+            location=LOC
+        ),
+        
+        Argument(
+            value=NumberLiteral(value=20, location=SourceLocation(1, 15)),
+            location=LOC
+        ),
     ]
 
     expression = CallExpression(
@@ -408,8 +419,8 @@ def test_call_expression_with_multiple_arguments():
     )
 
     assert len(expression.arguments) == 2
-    assert expression.arguments[0].value == 10
-    assert expression.arguments[1].value == 20
+    assert expression.arguments[0].value.value == 10
+    assert expression.arguments[1].value.value == 20
 
 
 def test_call_expression_without_arguments():

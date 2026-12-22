@@ -282,7 +282,7 @@ class CallExpression(Expression):
     """
 
     callee: Identifier
-    arguments: list[Expression]
+    arguments: list[Argument]
     location: SourceLocation
 
 @dataclass
