@@ -25,7 +25,8 @@ from ast_nodes import (
     Parameter,
     FunctionDeclaration,
     ReturnStatement,
-    UnitLiteral
+    UnitLiteral,
+    Argument
 )
 
 LOC = SourceLocation(1, 1)
@@ -833,3 +834,18 @@ def test_unit_literal():
     assert isinstance(literal, UnitLiteral)
 
     assert literal.location == LOC
+
+def test_argument():
+    arg = Argument(
+        value=NumberLiteral(2, LOC),
+        location=LOC
+    )
+
+    assert isinstance(arg, Argument)
+    assert isinstance(arg.value, NumberLiteral)
+    assert isinstance(arg.value.value, int)
+
+    assert arg.location == LOC
+    assert arg.value.location == LOC
+
+    assert arg.value.value == 2
