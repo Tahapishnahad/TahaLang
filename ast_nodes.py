@@ -347,6 +347,7 @@ class FunctionDeclaration(Statement):
     parameters: list[Parameter]
     body: BlockStatement
     location: SourceLocation
+    return_type: TypeHint
 
 @dataclass
 class ReturnStatement(Statement):
