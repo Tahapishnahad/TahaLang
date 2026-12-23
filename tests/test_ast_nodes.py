@@ -1,4 +1,5 @@
 from tokens import TokenType
+from type_hint import TypeHint
 from ast_nodes import (
     Program,
     Statement,
@@ -772,7 +773,9 @@ def test_function_declaration():
 
             location=LOC
         ),
-        location=LOC
+        location=LOC,
+
+        return_type=TypeHint.NUMBER
     )
 
     assert isinstance(statement, FunctionDeclaration)
@@ -786,6 +789,7 @@ def test_function_declaration():
     assert isinstance(statement.body.statements[0].value, BinaryExpression)
     assert isinstance(statement.body.statements[0].value.left, Identifier)
     assert isinstance(statement.body.statements[0].value.right, Identifier)
+    assert isinstance(statement.return_type, TypeHint)
 
     assert statement.location == LOC
     assert statement.parameters[0].location == LOC
@@ -806,6 +810,8 @@ def test_function_declaration():
     assert statement.body.statements[0].value.left.name == "num1"
     assert statement.body.statements[0].value.operator == TokenType.PLUS
     assert statement.body.statements[0].value.right.name == "num2"
+
+    assert statement.return_type == TypeHint.NUMBER
 
 def test_return_statement_with_non_none_value():
     return_statement = ReturnStatement(

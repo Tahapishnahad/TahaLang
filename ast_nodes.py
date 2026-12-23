@@ -347,7 +347,7 @@ class FunctionDeclaration(Statement):
     parameters: list[Parameter]
     body: BlockStatement
     location: SourceLocation
-    return_type: TypeHint
+    return_type: TypeHint | None = None
 
 @dataclass
 class ReturnStatement(Statement):
