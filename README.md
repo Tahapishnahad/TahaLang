@@ -1137,7 +1137,6 @@ Potential directions for future versions include:
 - Add string methods (strip(), upper(), ...)
 - Add list methods (append(), count(), ...)
 - Add or / and operators.
-- Make arguments architecture better with OOP.
 
 ## Author
 
