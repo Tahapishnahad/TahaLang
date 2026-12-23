@@ -611,16 +611,16 @@ class Interpreter:
 
     def execute_while_statement(self, statement: WhileStatement, env: Environment):
 
+        if type(self.execute_expression(expr=statement.condition, env=env)) != bool:
+            raise TahaRuntimeError.unexpected_while_condition_type(
+                line=statement.condition.location.line,
+                column=statement.condition.location.column,
+                condition_type=type(statement.condition.value).__name__,
+            )
+
         while condition_value := self.execute_expression(
             expr=statement.condition, env=env
         ):
-
-            if type(condition_value) != bool:
-                raise TahaRuntimeError.unexpected_while_condition_type(
-                    line=statement.condition.location.line,
-                    column=statement.condition.location.column,
-                    condition_type=type(condition_value).__name__,
-                )
 
             for statement_ in statement.body.statements:
                 self.execute_statement(statement=statement_, env=env)
