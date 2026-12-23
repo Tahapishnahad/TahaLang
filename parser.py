@@ -363,6 +363,28 @@ class Parser:
 
             self.consume(TokenType.RIGHT_PAREN)
 
+            return_type = None
+            if self.current.type == TokenType.COLON:
+                self.advance()
+
+                if self.current.type != TokenType.IDENTIFIER:
+                    raise TahaSyntaxError.invalid_type_hint_type(
+                        invalid_type_name=self.current.type.name,
+                        line=self.current.line,
+                        column=self.current.column
+                    )
+
+                if self.current.value not in TYPE_HINTS:
+                    raise TahaSyntaxError.invalid_type_hint_name(
+                        invalid_name=self.current.value,
+                        line=self.current.line,
+                        column=self.current.column
+                    )
+
+                return_type = TYPE_HINTS[self.current.value]
+
+                self.advance()
+
             self.is_in_function = True
 
             body = self.parse_block_statement()
@@ -372,6 +394,7 @@ class Parser:
                 parameters=parameters,
                 body=body,
                 location=location,
+                return_type=return_type
             )
 
         finally:

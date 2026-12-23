@@ -1886,6 +1886,36 @@ def test_parse_function_declaration_with_zero_parameters():
     assert function_ast.body.statements[0].call.arguments[0].value == "Hello"
 
 
+def test_function_declaration_with_return_type():
+    source = "function square(n): number {\n return n * n \n}"
+    statement = parse_source(source).statements[0]
+
+    assert isinstance(statement, FunctionDeclaration)
+    assert isinstance(statement.name, str)
+    assert isinstance(statement.parameters[0], Parameter)
+    assert isinstance(statement.parameters[0].name, str)
+    assert isinstance(statement.body, BlockStatement)
+    assert isinstance(statement.body.statements[0], ReturnStatement)
+    assert isinstance(statement.body.statements[0].value, BinaryExpression)
+    assert isinstance(statement.body.statements[0].value.left, Identifier)
+    assert isinstance(statement.body.statements[0].value.right, Identifier)
+    assert isinstance(statement.return_type, TypeHint)
+
+    assert statement.location == SourceLocation(1, 1)
+    assert statement.parameters[0].location == SourceLocation(1, 17)
+    assert statement.body.location == SourceLocation(1, 28)
+    assert statement.body.statements[0].location == SourceLocation(2, 2)
+    assert statement.body.statements[0].value.left.location == SourceLocation(2, 9)
+    assert statement.body.statements[0].value.right.location == SourceLocation(2, 13)
+
+    assert statement.name == "square"
+    assert statement.parameters[0].name == "n"
+    assert statement.body.statements[0].value.left.name == "n"
+    assert statement.body.statements[0].value.operator == TokenType.STAR
+    assert statement.body.statements[0].value.right.name == "n"
+    assert statement.return_type == TypeHint.NUMBER
+
+
 @pytest.mark.parametrize(
     ("source", "error_msg"),
     [
@@ -1952,6 +1982,11 @@ def test_parse_function_declaration_with_zero_parameters():
         (
             "function add(num1, num2) {\nfunction inner() {}\n}", 
             "TahaSyntaxError at line 2, column 1: Nested functions are not allowed"
+        ),
+
+        (
+            "function add(num1, num2): invalid_ret_type {}", 
+            "TahaSyntaxError at line 1, column 27: Invalid type hint name 'invalid_ret_type', expected: 'number', 'string', 'boolean', 'list'"
         ),
     ]
 )
