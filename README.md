@@ -844,9 +844,11 @@ TahaLang supports user-defined functions, allowing developers to encapsulate reu
 
 Function execution is handled by the Interpreter and integrates with the existing AST, Environment, and function registry architecture.
 
+You can define return types(optional) in function signiture then you're supposed to return harmonic expressions.
+
 We can define functions using `function` keyword.
 ```text
-function function_name(parameters) {
+function function_name(parameters): return_type(optional) {
     statements
 }
 ```
