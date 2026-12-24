@@ -2786,6 +2786,38 @@ def test_user_function_call_with_invalid_name(capsys, interpreter, env):
     assert capsys.readouterr().out == ""
     assert capsys.readouterr().err == ""
 
+
+def test_user_function_raises_with_invalid_return_type(interpreter, env):
+    program = Program(
+        statements=[
+            FunctionDeclaration(
+                name="func",
+                parameters=[],
+                body=block_statement(
+                    statements=[
+                        return_statement(
+                            value=number(2)
+                        )
+                    ]
+                ),
+                return_type=TypeHint.STRING,
+                location=LOC
+            ),
+
+            CallStatement(
+                call(
+                    callee=identifier("func"),
+                    arguments=[]
+                )
+            )
+        ]
+    )
+
+    with pytest.raises(TahaRuntimeError) as exc:
+        interpreter.execute_program(program=program, env=env)
+
+    assert str(exc.value) == "TahaRuntimeError at line 1, column 1: Unexpected return type for function. expected: STRING, got: NumberLiteral"
+
 # Int Conversion tests
 
 def test_int_conversion_with_int_value(capsys, interpreter, env):

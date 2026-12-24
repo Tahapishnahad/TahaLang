@@ -298,7 +298,7 @@ class Interpreter:
         elif isinstance(expr, CallExpression):
             return self.execute_call_expression(expr, env)
 
-    def execute_statement(self, statement: Statement, env: Environment):
+    def execute_statement(self, statement: Statement, env: Environment, expected_return_value: TypeHint | None = None):
         if isinstance(statement, LetStatement):
             self.execute_let_statement(statement=statement, env=env)
 
@@ -330,7 +330,7 @@ class Interpreter:
             self.register_user_function(statement=statement)
 
         elif isinstance(statement, ReturnStatement):
-            self.execute_return_statement(statement=statement, env=env)
+            self.execute_return_statement(statement=statement, env=env, expected_value=expected_return_value)
 
     def register_user_function(self, statement: FunctionDeclaration):
         if statement.name in self.builtins.functions:
@@ -465,6 +465,9 @@ class Interpreter:
             )
 
         for statement in func.body.statements:
+            if isinstance(statement, ReturnStatement):
+                self.execute_return_statement(statement=statement, env=local_env, expected_value=func.return_type)
+
             self.execute_statement(statement=statement, env=local_env)
 
     def resolve_function(self, name: str, location):
@@ -679,9 +682,24 @@ class Interpreter:
         for _ in range(times_value):
             self.execute_block_statement(statement=statement.body, env=env)
 
-    def execute_return_statement(self, statement: ReturnStatement, env: Environment):
+    def execute_return_statement(
+            self, 
+            statement: ReturnStatement, 
+            env: Environment, 
+            expected_value: TypeHint | None = None
+        ):
+
         if statement.value is None:
             raise ReturnSignal(value=UNIT)
+
+        if expected_value is not None:
+            if not isinstance(statement.value, EXPECTED_TYPE_HINTS[expected_value]):
+                raise TahaRuntimeError.unexpected_return_type_for_function(
+                    line=statement.value.location.line,
+                    column=statement.value.location.column,
+                    got=type(statement.value).__name__,
+                    expected=expected_value.name
+                )
 
         value = self.execute_expression(expr=statement.value, env=env)
 

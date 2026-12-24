@@ -359,6 +359,14 @@ class TahaRuntimeError(TahaLangError):
             column
         )
 
+    @classmethod
+    def unexpected_return_type_for_function(cls, line, column, got, expected):
+        return cls(
+            f"Unexpected return type for function. expected: {expected}, got: {got}",
+            line,
+            column
+        )
+
 
 class ReturnSignal(Exception):
     def __init__(self, value):
