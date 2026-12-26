@@ -362,3 +362,17 @@ class ReturnStatement(Statement):
 
     value: Expression | None
     location: SourceLocation
+
+
+@dataclass
+class Argument:
+    """
+    Represents an argument in a call expression.
+
+    value: The value of the argument.
+    param_name: The name of the parameter in the called function.
+    """
+
+    value: Expression
+    location: SourceLocation
+    param_name: str | None = None
