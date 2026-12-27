@@ -2,6 +2,13 @@
 
 
 class TahaLangError(Exception):
+    """
+    Main error class.
+
+    Parent Class:
+        Exception
+    """
+
     def __init__(self, message, line, column):
         self.message = message
         self.line = line
@@ -13,6 +20,13 @@ class TahaLangError(Exception):
 
 
 class LexicalError(TahaLangError):
+    """
+    Erorrs who will be raised by the lexer.
+
+    Parent Class:
+        TahaLangError
+    """
+
     def __init__(self, message, line, column):
         super().__init__(message, line, column)
 
@@ -38,6 +52,13 @@ class LexicalError(TahaLangError):
 
 
 class TahaSyntaxError(TahaLangError):
+    """
+    Errors who will be raised by parser. like, (let = a 2)
+
+    Parent Class:
+        TahaLangError
+    """
+
     def __init__(self, message, line, column):
         super().__init__(message, line, column)
 
@@ -151,6 +172,13 @@ class TahaSyntaxError(TahaLangError):
 
 
 class TahaRuntimeError(TahaLangError):
+    """
+    Errors who will be raised in runtime.
+
+    Parent Class:
+        TahaLangError
+    """
+
     def __init__(self, message, line, column):
         super().__init__(message, line, column)
 
@@ -369,5 +397,9 @@ class TahaRuntimeError(TahaLangError):
 
 
 class ReturnSignal(Exception):
+    """
+    A return signal who will be raised when found a return statement in runtime.
+    """
+
     def __init__(self, value):
         self.value = value
